@@ -161,7 +161,7 @@ select.fld{appearance:auto}
 .mapcard{display:block;position:relative;border:1px solid var(--ln);overflow:hidden;color:var(--tx);text-decoration:none}.mapcard:hover{border-color:var(--gold)}.mapcard svg{display:block;width:100%;height:auto;aspect-ratio:4/3}
 .mapcard .mc{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.9));font-size:14px;line-height:1.4}.mapcard .mc b{display:block;font:700 18px Oswald,sans-serif;color:var(--gold);text-transform:uppercase}
 .mapbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-</style>
+.mnav{display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px;text-transform:capitalize}</style>
 </head>
 <body>
 <header><div class="bar">
@@ -206,9 +206,10 @@ select.fld{appearance:auto}
 
 <section class="alt"><div class="in tst rv" aria-live="polite">
 <h2>O que dizem os clientes</h2>
-<div class="stars" aria-label="5 estrelas">★★★★★</div>
+<div class="stars" id="st" hidden></div>
 <blockquote id="q"></blockquote>
-<div class="tc"><button id="pv" aria-label="Anterior">‹</button><button id="nx" aria-label="Seguinte">›</button><span id="who"></span></div>
+<div class="tc" id="tc"><button id="pv" aria-label="Anterior">‹</button><button id="nx" aria-label="Seguinte">›</button><span id="who"></span></div>
+<a class="btn ghost" id="gl" style="margin-top:18px" target="_blank" rel="noopener" href="https://www.google.com/search?q=Mustache+Man+Cr%C3%ADticas&hl=pt-PT">Ver todas as críticas no Google</a>
 </div></section>
 
 <section id="contactos"><div class="in two">
@@ -243,10 +244,9 @@ const S=[
 {id:3,n:"Cabelo + Lavagem",d:"Corte completo com lavagem e secagem.",m:45,p:11},
 {id:5,n:"Completo",d:"Corte, lavagem e barba. A experiência inteira.",m:45,p:15,top:1},
 {id:6,n:"Barba",d:"Contorno e aparar, à medida do rosto.",m:45,p:6,e:1}];
-const T=[["Rui M.","Sítio de confiança no Sátão. A Lisete percebe logo o que queremos e o fade fica sempre certinho."],
-["Tiago P.","Marquei pelo site em dois toques e à hora combinada já estava na cadeira. Corte e barba por 14€ é difícil de bater."],
-["Carla S.","Vou há meses e nunca saí desiludida. A Lisete percebe o que queremos e o resultado é sempre cuidado."],
-["António F.","A barba com toalha quente é um luxo. Ambiente simpático e trabalho de mestre."]];
+/* Críticas reais do Google. Formato: [nome, texto, estrelas, quando]. Copiar tal como estão no Google. */
+const GKEY="",GPID=""; // opcional: chave da Google Places API + ID do local, para atualizar sozinho
+let T=[["Vicente P.", "Cortes excelentes, simpatia máxima, recomendo vivamente. Muitos parabéns!", 5, "Google"], ["Nuno A.", "A melhor barbeira de Sátão e arredores", 5, "Google"], ["Patrícia V.", "Excelente espaço, pessoas simpáticas, bem profissionais", 5, "Google"], ["Bruno L.", "Melhor Barber shop. Sempre com boa disposição e grande profissionalismo.", 5, "Google"], ["Rui F.", "Lugar muito bom, confortável, acessível e relaxado!", 5, "Google"], ["Eletrónica á Portuguesa Made in Portugal", "5 estrelas, excelente atendimento e profissionalismo, recomendo vivamente", 5, "Google"], ["Helder F.", "Simpatia e competência", 5, "Google"], ["Jorge S.", "Higiene perfeita parabens", 5, "Google"], ["José C.", "Profissional, amiga e simpática...", 5, "Google"], ["Dany A.", "Excelente pessoa, amiga e profissional.", 5, "Google"], ["Carlos M.", "Uma barbeira para cortes de cabelo modernos......a visitar", 4, "Google"]];
 const $=(s,e=document)=>e.querySelector(s);
 $("#sv").innerHTML=S.map(s=>`<article class="card rv${s.top?" top":""}"><div class="meta"><h3>${s.n}</h3><span class="dur">${s.m} min</span></div><p>${s.d}</p><div class="meta"><span class="price">${s.p}€${s.e?"*":""}</span><button class="btn" data-open="${s.id}">Marcar</button></div></article>`).join("");
 document.querySelectorAll("[data-tel]").forEach(a=>a.href="tel:+"+PH);
@@ -258,20 +258,26 @@ document.querySelectorAll(".rv").forEach(e=>io.observe(e));
 
 /* testemunhos */
 let ti=0;
-function tshow(){$("#q").textContent="“"+T[ti][1]+"”";$("#who").textContent=T[ti][0]+", Sátão"}
-$("#pv").onclick=()=>{ti=(ti+T.length-1)%T.length;tshow()};
-$("#nx").onclick=()=>{ti=(ti+1)%T.length;tshow()};
+function tshow(){
+const has=T.length>0;$("#tc").hidden=!has;$("#st").hidden=!has;
+if(!has){$("#q").textContent="Veja o que os clientes dizem de nós no Google.";return}
+const t=T[ti],n=Math.max(0,Math.min(5,+t[2]||5));
+$("#st").textContent="★".repeat(n)+"☆".repeat(5-n);$("#st").setAttribute("aria-label",n+" estrelas");
+$("#q").textContent="“"+t[1]+"”";$("#who").textContent=t[0]+(t[3]?", "+t[3]:"")}
+$("#pv").onclick=()=>{if(T.length){ti=(ti+T.length-1)%T.length;tshow()}};
+$("#nx").onclick=()=>{if(T.length){ti=(ti+1)%T.length;tshow()}};
 tshow();
-if(!matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(()=>{ti=(ti+1)%T.length;tshow()},7000);
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(()=>{if(T.length>1){ti=(ti+1)%T.length;tshow()}},7000);
+if(GKEY&&GPID)fetch("https://places.googleapis.com/v1/places/"+GPID+"?languageCode=pt-PT",{headers:{"X-Goog-Api-Key":GKEY,"X-Goog-FieldMask":"reviews"}}).then(r=>r.json()).then(d=>{const r=(d.reviews||[]).filter(x=>x.text&&x.text.text).map(x=>[x.authorAttribution.displayName,x.text.text,x.rating,x.relativePublishTimeDescription]);if(r.length){T=r;ti=0;tshow()}}).catch(()=>{});
 
 /* marcação (simulação de dezembro de 2026) */
 const pad=n=>String(n).padStart(2,"0");
 const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const fdate=k=>new Date(k+"T12:00").toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"});
-const HOJE="2026-12-04"; // data usada na simulação
+const HOJE=iso(new Date()); // data de hoje
 const OFF=["2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-31"]; // dias sem atendimento
-const FREE={"2026-12-05":["09:45"],"2026-12-10":["17:00"],"2026-12-12":["09:45"],"2026-12-16":["14:45"],"2026-12-19":["10:30"],"2026-12-22":["15:30"],"2026-12-30":["09:00"]}; // as únicas 7 vagas do mês
+const FREE={};
 const WIN=60; // minutos livres em cada vaga
 const SL=[];for(const [a,b] of [[540,720],[840,1110]])for(let x=a;x+45<=b;x+=45)SL.push(pad(x/60|0)+":"+pad(x%60));
 const LK="mm_bookings";
@@ -281,11 +287,13 @@ let DB=null,UID=null,DT=new Set();
 
 const st={step:1,sel:new Set([2]),day:"",time:"",name:"",tel:"",mail:"",note:"",g:false,auth:false,rec:null};
 const M=$("#m"),B=$("#bx");
-(async()=>{try{DB=await claude.use("db");tick()}catch(e){}})();
+tick();
 function sum(){const l=S.filter(s=>st.sel.has(s.id));return{l,t:l.reduce((a,s)=>a+s.p,0),m:l.reduce((a,s)=>a+s.m,0)}}
 function dstate(d){const k=iso(d);if(OFF.includes(k))return"off";if(k<HOJE)return"past";return fst(k,sum().m).length?"free":"full"}
-function cal(){const c=[];for(let n=1;n<=31;n++){const d=new Date(2026,11,n),w=d.getDay();if(w<2)continue;if(!c.length)for(let i=0;i<w-2;i++)c.push(null);c.push(d)}
-return`<div class="cal">${["Ter","Qua","Qui","Sex","Sáb"].map(x=>`<b>${x}</b>`).join("")}${c.map(d=>{if(!d)return"<span></span>";const s=dstate(d),k=iso(d);if(s=="off")return`<span class="dy off" aria-hidden="true"></span>`;if(s=="free")return`<button class="dy free${k==st.day?" sel":""}" data-d="${k}">${d.getDate()}<small>${vs(fst(k,45).length)}</small></button>`;return`<span class="dy ${s}" aria-label="${s=="full"?"Sem vagas":"Dia passado"}">${d.getDate()}</span>`}).join("")}</div><div class="leg"><span><i style="background:#262626;border:1px solid var(--gold)"></i>Com vaga</span><span><i style="background:#060606"></i>Sem vagas</span><span>Sem atendimento: 23 a 26 e 31</span></div>`}
+function mgrid(o){const b=new Date(),y=b.getFullYear(),m=b.getMonth()+o,n=new Date(y,m+1,0).getDate(),c=[];for(let i=1;i<=n;i++){const d=new Date(y,m,i),w=d.getDay();if(w<2)continue;if(!c.length)for(let j=0;j<w-2;j++)c.push(null);c.push(d)}return{c,t:new Date(y,m,1).toLocaleDateString("pt-PT",{month:"long",year:"numeric"})}}
+const mnav=(a,o,lo,hi,t)=>`<div class="mnav"><button class="btn ghost sm" data-${a}="-1" ${o<=lo?"disabled":""} aria-label="Mês anterior">‹</button><b>${t}</b><button class="btn ghost sm" data-${a}="1" ${o>=hi?"disabled":""} aria-label="Mês seguinte">›</button></div>`;
+function cal(){const o=st.mo||0,{c,t}=mgrid(o);
+return mnav("mo",o,0,3,t)+`<div class="cal">${["Ter","Qua","Qui","Sex","Sáb"].map(x=>`<b>${x}</b>`).join("")}${c.map(d=>{if(!d)return"<span></span>";const s=dstate(d),k=iso(d);if(s=="off")return`<span class="dy off" aria-hidden="true"></span>`;if(s=="free")return`<button class="dy free${k==st.day?" sel":""}" data-d="${k}">${d.getDate()}<small>${vs(fst(k,45).length)}</small></button>`;return`<span class="dy ${s}" aria-label="${s=="full"?"Sem vagas":"Dia passado"}">${d.getDate()}</span>`}).join("")}</div><div class="leg"><span><i style="background:#262626;border:1px solid var(--gold)"></i>Com vaga</span><span><i style="background:#060606"></i>Sem vagas</span><span>Sem atendimento: domingo, segunda e feriados</span></div>`}
 function times(){const {m}=sum(),ok=new Set(fst(st.day,m));return`<div class="slots">${SL.map(x=>{const o=ok.has(x);return`<button class="slot${o?"":" na"}${x==st.time?" sel":""}" data-t="${x}" ${o?"":"disabled"}>${x}</button>`}).join("")}</div>`}
 const endOf=r=>{const [h,mi]=r.time.split(":").map(Number),e=h*60+mi+r.min;return r.day.replace(/-/g,"")+"T"+pad(e/60|0)+pad(e%60)+"00"};
 const gcal=r=>"https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Mustache Man: "+r.svc)+"&dates="+r.day.replace(/-/g,"")+"T"+r.time.replace(":","")+"00/"+endOf(r)+"&ctz=Europe/Lisbon&location="+encodeURIComponent("Mustache Man Barber Shop, R. 20 de Setembro 49, 3560-157 Sátão, Portugal")+"&details="+encodeURIComponent("Marcação com a Lisete. Total "+r.total+"€.");
@@ -301,17 +309,16 @@ if(st.step==6){const r=st.rec;B.innerHTML=h+`<div class="ok">✓</div><h3 class=
 h+=`<div class="prog"><i style="width:${st.step*20}%"></i></div><p class="sm">Passo ${st.step} de 5</p>`;
 if(st.step==1)h+=`<h3 class="big">Escolha o serviço</h3><div class="sg">${S.map(s=>`<button class="sb${st.sel.has(s.id)?" on":""}" data-s="${s.id}"><b>${s.n}</b><small>${s.m} min</small><span>${s.p}€${s.e?"*":""}</span></button>`).join("")}</div>`;
 if(st.step==2)h+=`<h3 class="big">Escolha a profissional</h3><label class="opt"><input type="radio" checked><span style="flex:1">Lisete<br><small>Barbeira principal</small></span></label>`;
-if(st.step==3&&st.time&&!fst(st.day,m).includes(st.time))st.time="";if(st.step==3)h+=`<h3 class="big">Escolha o dia</h3>`+`<p class="msg">Dezembro de 2026</p>`+cal()+(st.day?`<h3 class="big" style="margin-top:22px">Escolha a hora</h3><p class="msg">${esc(fdate(st.day))} · <b style="color:var(--gold)">${vg(fst(st.day,45).length)}</b></p>${times()}<p class="msg" style="margin-top:10px">As horas a escuro e riscadas estão ocupadas.</p>`:`<p class="msg">Escolha um dia com vaga.</p>`);
+if(st.step==3&&st.time&&!fst(st.day,m).includes(st.time))st.time="";if(st.step==3)h+=`<h3 class="big">Escolha o dia</h3>`+cal()+(st.day?`<h3 class="big" style="margin-top:22px">Escolha a hora</h3><p class="msg">${esc(fdate(st.day))} · <b style="color:var(--gold)">${vg(fst(st.day,45).length)}</b></p>${times()}<p class="msg" style="margin-top:10px">As horas a escuro e riscadas estão ocupadas.</p>`:`<p class="msg">Escolha um dia com vaga.</p>`);
 if(st.step==4)h+=`<h3 class="big">Os seus dados</h3><input class="fld" id="fn" placeholder="Nome" autocomplete="name" value="${esc(st.name)}"><input class="fld" id="fp" type="tel" placeholder="Telemóvel" autocomplete="tel" value="${esc(st.tel)}"><input class="fld" id="fe" type="email" placeholder="E-mail" autocomplete="email" value="${esc(st.mail)}"><textarea class="fld" id="fc" rows="3" placeholder="Comentários (opcional)">${esc(st.note)}</textarea><p class="err" id="err"></p>`;
 if(st.step==5){const r={svc:l.map(s=>s.n).join(", "),total:t,min:m,day:st.day,time:st.time},bx=(k,v)=>`<div class="blk"><small>${k}</small><b>${esc(v)}</b></div>`;h+=`<h3 class="big">Reveja a sua marcação</h3><p class="msg">Confirme que está tudo certo antes de confirmar.</p>${bx("Serviço",r.svc+" ("+r.min+" min)")}${bx("Preço",r.total+"€")}<div class="bg2">${bx("Data",wd(r.day)+", "+fd(r.day))}${bx("Hora",r.time)}</div>${bx("Nome",st.name)}<div class="bg2">${bx("Telemóvel",st.tel)}${bx("E-mail",st.mail)}</div>${st.note?bx("Comentários",st.note):""}${bx("Local","R. 20 de Setembro 49, 3560-157 Sátão, Portugal")}<p class="err" id="err"></p>`}
 B.innerHTML=h+`<div class="ft" id="ft"></div>`;foot()}
 function val(){const x=[];if(!st.name.trim())x.push("o nome");if(st.tel.replace(/\D/g,"").length<9)x.push("o telemóvel");if(!/^\S+@\S+\.\S+$/.test(st.mail.trim()))x.push("o e-mail");const e=$("#err");if(x.length){e.textContent="Falta preencher: "+x.join(", ")+".";return false}return true}
-async function save(r){await dbSync();await ssave([...SCH,r])}
 async function conf(){const x=[];if(!st.name.trim())x.push("o nome");if(st.tel.replace(/\D/g,"").length<9)x.push("o telemóvel");if(!/^\S+@\S+\.\S+$/.test(st.mail.trim()))x.push("o e-mail");
 const err=$("#err");if(x.length){err.textContent="Falta preencher: "+x.join(", ")+".";return}
 const {m:mm0}=sum();if(!fst(st.day,mm0).includes(st.time)){err.textContent="Esta vaga acabou de ser ocupada. Volte atrás e escolha outra.";return}
 const {l,t,m}=sum(),r={id:Date.now().toString(36),day:st.day,time:st.time,svc:l.map(s=>s.n).join(", "),total:t,min:m,name:st.name.trim(),tel:st.tel.trim(),mail:st.mail.trim(),note:st.note.trim(),at:new Date().toISOString()};
-$("#cf").disabled=true;try{await save(r);st.rec=r;st.step=6;view()}catch(e){err.textContent="Não foi possível guardar a marcação. Tente outra vez.";$("#cf").disabled=false}}
+$("#cf").disabled=true;try{await save(r);st.rec=r;st.step=6;view()}catch(e){err.textContent="Não foi possível guardar. A hora pode ter sido ocupada entretanto; volte atrás e escolha outra, ou ligue-nos.";dbSync();$("#cf").disabled=false}}
 async function ics(){const r=st.rec,txt=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Mustache Man//PT","BEGIN:VEVENT","UID:"+r.id+"@mustacheman","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,""),"DTSTART:"+r.day.replace(/-/g,"")+"T"+r.time.replace(":","")+"00","DTEND:"+endOf(r),"SUMMARY:Mustache Man: "+r.svc,"LOCATION:Mustache Man Barber Shop, R. 20 de Setembro 49, 3560-157 Sátão, Portugal","DESCRIPTION:Marcação com a Lisete. Total "+r.total+" euros.","END:VEVENT","END:VCALENDAR"].join("\r\n");
 try{const d=await claude.use("downloads");if(!d)throw 0;await d.save({filename:"marcacao-mustache-man.ics",data:txt});$("#cm").textContent="Ficheiro pronto. Abra-o para o juntar ao calendário."}catch(e){$("#cm").textContent="Não foi possível gerar o ficheiro aqui. Use o Google Calendar."}}
 
@@ -326,28 +333,46 @@ L.push({id:"f"+k+x,fake:1,day:k,time:x,i,sp,svc:v.n,total:v.p,min:v.m,name:n,tel
 let DR=null,TS=0,SCH=[];
 const DUR=45;
 function norm(a){const seen=new Set,out=[];(a||[]).forEach(b=>{if(!b||SL.indexOf(b.time)<0)return;const k=b.day+b.time;if(seen.has(k))return;seen.add(k);let v=S.find(x=>x.n==b.svc);if(!v){const n=String(b.svc||"").toLowerCase();v=S.find(x=>x.n==(/lavagem/.test(n)?"Cabelo + Lavagem":/completo/.test(n)?"Completo":/barba/.test(n)&&/(corte|cabelo)/.test(n)?"Cabelo + Barba":/barba/.test(n)?"Barba":"Corte de Cabelo"))}out.push({...b,svc:v.n,total:v.p,min:DUR})});return out}
-const DAYS=[];for(let n=1;n<=31;n++){const d=new Date(2026,11,n);if(d.getDay()>1&&!OFF.includes(iso(d)))DAYS.push(iso(d))}
+const DAYS=[];for(let n=-60;n<=120;n++){const d=new Date();d.setDate(d.getDate()+n);if(d.getDay()>1&&!OFF.includes(iso(d)))DAYS.push(iso(d))}
 const SK="mm_sched_v3",sget=()=>{try{return JSON.parse(localStorage.getItem(SK))}catch(e){return null}};
 const vg=n=>n==1?"1 vaga livre":n+" vagas livres",vs=n=>n+(n==1?" vaga":" vagas"),spn=m=>Math.ceil(m/45),addm=(x,n)=>{const t=+x.slice(0,2)*60+ +x.slice(3)+n;return pad(t/60|0)+":"+pad(t%60)};
 const okspan=(i,n)=>i>=0&&!!SL[i+n-1]&&SL[i+n-1]==addm(SL[i],45*(n-1));
 const dayOf=(l,k)=>l.filter(b=>b.day==k).map(b=>({...b,i:SL.indexOf(b.time),sp:spn(b.min)}));
 const occ=(l,k)=>{const o=new Set;dayOf(l,k).forEach(b=>{for(let j=0;j<b.sp;j++)o.add(b.i+j)});return o};
 const fits=(k,i,m)=>{const o=occ(SCH,k),n=spn(m);if(!okspan(i,n))return false;for(let j=0;j<n;j++)if(o.has(i+j))return false;return true};
-const fst=(k,m)=>SL.filter((x,i)=>fits(k,i,m));
-function seedAll(){const a=[];DAYS.forEach(k=>fake(k).forEach(b=>{const {i,sp,...r}=b;a.push({...r,fake:1})}));return a}
-function sload(){let s=sget();if(!s||!Array.isArray(s.items)){s={ts:1,items:seedAll()};try{localStorage.setItem(SK,JSON.stringify(s))}catch(e){}}SCH=norm(s.items);TS=s.ts}
-async function dbSync(){if(!DB)return;try{const r=await DB.doc("schedule/v3").get();if(r.exists){const d=r.data(),l=sget();if(d&&d.items&&d.ts>(l?l.ts:0))try{localStorage.setItem(SK,JSON.stringify(d))}catch(e){}}}catch(e){}const l=sget();if(l&&l.items){SCH=norm(l.items)}}
-async function ssave(items){const s={ts:Date.now(),items};SCH=items;TS=s.ts;try{localStorage.setItem(SK,JSON.stringify(s))}catch(e){}if(DB)try{await DB.doc("schedule/v3").set(s)}catch(e){}}
-async function tick(){await dbSync();const l=sget();if(l&&l.ts!==TS){TS=l.ts;SCH=norm(l.items);rf()}}
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())},fst=(k,m)=>SL.filter((x,i)=>fits(k,i,m)&&!(k==HOJE&&x<=nowHM()));
+function seedAll(){return[]}
+function sload(){SCH=[];TS=0}
+/* ===== Servidor (Firebase Firestore). Preencher key e project: ver LEIA-ME.md ===== */
+const FB={key:"AIzaSyDmdxKUgFWh_zgr5CaGZwRX1UXiPUAbaWo",project:"mustacheman-f7715"};
+const FS="https://firestore.googleapis.com/v1/projects/"+FB.project+"/databases/(default)/documents",on=()=>!!(FB.key&&FB.project);
+let TOK=null,RTK=null,TEXP=0,BASE=null;
+const sk=(d,t)=>d+"_"+t.replace(":",""),nm=p=>"projects/"+FB.project+"/databases/(default)/documents/"+p;
+const enc=o=>({fields:Object.fromEntries(Object.entries(o).filter(([k,v])=>v!=null).map(([k,v])=>[k,typeof v=="number"?{integerValue:String(v)}:{stringValue:String(v)}]))});
+const dec=d=>{const o={};for(const k in d.fields||{}){const v=d.fields[k];o[k]=v.integerValue!==undefined?+v.integerValue:v.stringValue}return o};
+async function tkn(){if(TOK&&Date.now()>TEXP&&RTK){const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+FB.key,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(RTK)});if(r.ok){const d=await r.json();TOK=d.id_token;RTK=d.refresh_token;TEXP=Date.now()+(+d.expires_in-60)*1000}else TOK=null}return TOK}
+async function fs(p,o={}){const h={"Content-Type":"application/json"},t=await tkn();if(t)h.Authorization="Bearer "+t;const r=await fetch(FS+p+"?key="+FB.key,{method:o.m||"GET",headers:h,body:o.b?JSON.stringify(o.b):undefined});if(!r.ok){const e=new Error("fs "+r.status);e.status=r.status;throw e}return r.json()}
+async function qry(col,from){const r=await fs(":runQuery",{m:"POST",b:{structuredQuery:{from:[{collectionId:col}],where:{fieldFilter:{field:{fieldPath:"day"},op:"GREATER_THAN_OR_EQUAL",value:{stringValue:from}}},limit:3000}}});return r.filter(x=>x.document).map(x=>({id:x.document.name.split("/").pop(),...dec(x.document)}))}
+async function signIn(e,p){if(!on())throw 0;const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+FB.key,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:e,password:p,returnSecureToken:true})});if(!r.ok)throw 0;const d=await r.json();TOK=d.idToken;RTK=d.refreshToken;TEXP=Date.now()+(+d.expiresIn-60)*1000}
+const slotW=(d,t)=>({update:{name:nm("slots/"+sk(d,t)),...enc({day:d,time:t})},currentDocument:{exists:false}});
+const bkW=b=>({update:{name:nm("bookings/"+b.id),...enc({day:b.day,time:b.time,svc:b.svc,total:b.total,min:b.min,name:b.name,tel:b.tel,mail:b.mail,note:b.note||"",at:b.at||new Date().toISOString()})}});
+async function dbSync(){if(!on())return;try{if(TOK){const d=new Date();d.setDate(d.getDate()-60);SCH=norm(await qry("bookings",iso(d)))}else SCH=norm(await qry("slots",HOJE))}catch(e){}}
+async function tick(){const p=JSON.stringify(SCH);await dbSync();if(JSON.stringify(SCH)!=p)rf()}
+async function save(r){if(!on())throw 0;await fs(":commit",{m:"POST",b:{writes:[slotW(r.day,r.time),bkW(r)]}});SCH=norm([...SCH,r])}
+async function ssave(items,base){try{const prev=SCH,pm=new Map(prev.map(b=>[b.id,b])),ni=new Set(items.map(b=>b.id)),rem=prev.filter(b=>!ni.has(b.id)&&(!base||base.has(b.id))),ri=new Set(rem.map(b=>b.id)),nxt=[...prev.filter(b=>!ni.has(b.id)&&!ri.has(b.id)),...items],K0=new Set(prev.map(b=>sk(b.day,b.time))),K1=new Set(nxt.map(b=>sk(b.day,b.time))),w=[];
+K0.forEach(k=>{if(!K1.has(k))w.push({delete:nm("slots/"+k)})});rem.forEach(b=>w.push({delete:nm("bookings/"+b.id)}));
+const sg=o=>JSON.stringify([o.day,o.time,o.svc,o.name,o.tel,o.mail,o.note]);items.forEach(b=>{const o=pm.get(b.id);if(!o||sg(o)!=sg(b))w.push(bkW(b))});
+K1.forEach(k=>{if(!K0.has(k)){const b=nxt.find(x=>sk(x.day,x.time)==k);w.push(slotW(b.day,b.time))}});
+if(w.length)await fs(":commit",{m:"POST",b:{writes:w}});SCH=norm(nxt);return true}catch(e){await dbSync();return false}}
 function rf(){if(!M.classList.contains("open"))return;if(st.g&&st.auth&&!st.edit&&$("#gb"))gdraw();else if(!st.g&&st.step==3)view()}
-setInterval(tick,3000);window.addEventListener("storage",e=>{if(e.key==SK)tick()});
+setInterval(()=>{if(M.classList.contains("open")&&!st.edit)tick()},20000);
 const cur=()=>st.edit?DR:SCH,bad=b=>!okspan(b.i,b.sp);
 function groups(l,k){const it=dayOf(l,k).sort((a,b)=>a.i-b.i),g=[];it.forEach(b=>{const e=b.i+b.sp,G=g[g.length-1];if(b.i>=0&&G&&b.i<G.e){G.l.push(b);G.e=Math.max(G.e,e)}else g.push({l:[b],s:b.i,e})});return g}
 const hasConf=l=>DAYS.some(k=>groups(l,k).some(x=>x.l.length>1||x.l.some(bad)));
 function runs(k){const o=occ(cur(),k),r=[];let s=-1;for(let i=0;i<=SL.length;i++){const f=i<SL.length&&!o.has(i);if(f&&(s<0||i==AM)){if(s>=0)r.push([s,i]);s=i}else if(!f&&s>=0){r.push([s,i]);s=-1}}return r}
 const rr=(i,n)=>{const e=Math.min(i+n-1,SL.length-1);return rw(i)+"/span "+(rw(e)-rw(i)+1)};
-function gcd(){const l=cur(),c=[];for(let n=1;n<=31;n++){const d=new Date(2026,11,n),w=d.getDay();if(w<2)continue;if(!c.length)for(let i=0;i<w-2;i++)c.push(null);c.push(d)}
-return`<div class="cal">${["Ter","Qua","Qui","Sex","Sáb"].map(x=>`<b>${x}</b>`).join("")}${c.map(d=>{if(!d)return"<span></span>";const k=iso(d);if(OFF.includes(k))return`<span class="dy off"></span>`;const nn=SL.length-occ(l,k).size,fr=nn>0;return`<button class="dy ${fr?"gf":"gx"}${k==st.gd?" gs":""}" data-g="${k}">${d.getDate()}<small>${fr?vs(nn):"cheio"}</small></button>`}).join("")}</div>`}
+function gcd(){const l=cur(),o=st.gmo||0,{c,t}=mgrid(o);
+return mnav("gmo",o,-3,6,t)+`<div class="cal">${["Ter","Qua","Qui","Sex","Sáb"].map(x=>`<b>${x}</b>`).join("")}${c.map(d=>{if(!d)return"<span></span>";const k=iso(d);if(OFF.includes(k))return`<span class="dy off"></span>`;const nn=SL.length-occ(l,k).size,fr=nn>0;return`<button class="dy ${fr?"gf":"gx"}${k==st.gd?" gs":""}" data-g="${k}">${d.getDate()}<small>${fr?vs(nn):"cheio"}</small></button>`}).join("")}</div>`}
 function gdraw(){const old={},sc=B.scrollTop;document.querySelectorAll("#gb [data-bk]").forEach(e=>old[e.dataset.bk]=e.getBoundingClientRect().top);const k=st.gd,l=cur(),g=groups(l,k),ed=!!st.edit,cf=ed&&hasConf(l);GM={};l.forEach(b=>GM[b.id]=b);
 const blk=b=>`<div role="button" tabindex="0"${ed?' draggable="true"':""} class="bl o${st.s1==b.id?" s1":""}" data-bk="${esc(b.id)}" style="grid-row:${rr(b.i,b.sp)}"><b>${esc(b.name)}</b><small>${esc(b.svc)} (${esc(b.min)} min)</small>${ed?`<span class="pen" data-ed="${esc(b.id)}" title="Abrir dados">✎</span>`:""}</div>`;
 const cfb=x=>`<div class="bl cf" style="grid-row:${rr(x.s,x.e-x.s)}"><div class="cpw">${x.l.map(b=>`<button class="cp" data-ed="${esc(b.id)}"><b>${esc(b.name)}</b><small>${esc(b.time)} · ${esc(b.svc)} (${esc(b.min)} min)</small></button>`).join("")}</div><em>⚠ ${x.l.length>1?"Horas sobrepostas":"Fora do horário de atendimento"}. Resolva para poder guardar.</em></div>`;
@@ -363,23 +388,23 @@ document.addEventListener("dragstart",e=>{const b=e.target.closest&&e.target.clo
 document.addEventListener("dragover",e=>{const t=e.target.closest&&e.target.closest("[data-bk],[data-fr]");if(!t||!st.edit||!st.s1)return;e.preventDefault();document.querySelectorAll(".dover").forEach(x=>x!==t&&x.classList.remove("dover"));t.classList.add("dover")});
 document.addEventListener("dragend",()=>{document.querySelectorAll(".dragging,.dover").forEach(x=>x.classList.remove("dragging","dover"));if(st.edit&&st.s1){st.s1="";gdraw()}});
 document.addEventListener("drop",e=>{const t=e.target.closest&&e.target.closest("[data-bk],[data-fr]");if(!t||!st.edit||!st.s1)return;e.preventDefault();const a=DR.find(x=>x.id==st.s1);if(!a)return;if(t.dataset.bk){if(t.dataset.bk!=st.s1)swap(st.s1,t.dataset.bk)}else a.time=SL[+t.dataset.fr];st.s1="";gdraw()});
-function beginEdit(){DR=SCH.map(b=>({...b}));st.edit=true;st.s1="";st.open=""}
-async function gact(a){ppx();if(a=="edit")beginEdit();if(a=="cancel"){DR=null;st.edit=false;st.open="";st.s1=""}if(a=="fclose")st.open="";if(a=="save"){if(hasConf(DR))return;await dbSync();await ssave(DR);DR=null;st.edit=false;st.open="";st.s1=""}gdraw()}
+function beginEdit(){BASE=new Set(SCH.map(b=>b.id));DR=SCH.map(b=>({...b}));st.edit=true;st.s1="";st.open=""}
+async function gact(a){ppx();if(a=="edit")beginEdit();if(a=="cancel"){DR=null;st.edit=false;st.open="";st.s1=""}if(a=="fclose")st.open="";if(a=="save"){if(hasConf(DR))return;await dbSync();if(!(await ssave(DR,BASE))){alert("Não foi possível guardar: alguma hora foi ocupada entretanto ou não há ligação. Verifique e tente de novo.");gdraw();return}DR=null;st.edit=false;st.open="";st.s1=""}gdraw()}
 async function doDel(id){if(st.edit){DR=DR.filter(b=>b.id!=id);if(st.open==id)st.open="";gdraw();return}ppx();await dbSync();await ssave(SCH.filter(b=>b.id!=id));gdraw()}
 function pp(b,e,pin){if(!b)return;if(!PP){PP=document.createElement("div");PP.id="pp";document.body.appendChild(PP)}
 PP.className=pin?"pin":"";PP.innerHTML=`<b>${esc(b.name)}</b>${pin?'<button class="x" data-a="ppx" aria-label="Fechar">✕</button>':""}<div>${esc(fdate(b.day))}, ${esc(b.time)}</div><div>${esc(b.svc)} (${esc(b.min)} min), ${esc(b.total)}€</div><div>Telemóvel: ${esc(b.tel)}</div><div>E-mail: ${esc(b.mail)}</div>${b.note?`<div>Comentários: ${esc(b.note)}</div>`:""}${pin?`<div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" data-ed="${esc(b.id)}">Editar</button><button class="btn ghost sm" data-del="${esc(b.id)}">Apagar</button></div>`:""}`;
 PP.style.display="block";if(innerWidth>=600){const w=PP.offsetWidth,h=PP.offsetHeight;PP.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-w-8))+"px";PP.style.top=Math.max(8,Math.min(e.clientY+14,innerHeight-h-8))+"px"}}
 const ppx=()=>{if(PP)PP.style.display="none"},ppPin=()=>PP&&PP.className=="pin"&&PP.style.display=="block";
 async function gview(){
-if(!st.auth){B.innerHTML=`<div class="top2"><strong>Gestão</strong><button class="x" data-a="close" aria-label="Fechar">✕</button></div><h3 class="big">Acesso da barbeira</h3><input class="fld" id="gu" placeholder="Utilizador" autocomplete="username"><input class="fld" id="gp" type="password" placeholder="Palavra-passe" autocomplete="current-password"><p class="err" id="gerr"></p><button class="btn" data-a="login">Entrar</button>`;return}
+if(!st.auth){B.innerHTML=`<div class="top2"><strong>Gestão</strong><button class="x" data-a="close" aria-label="Fechar">✕</button></div><h3 class="big">Acesso da barbeira</h3><input class="fld" id="gu" placeholder="E-mail" autocomplete="username"><input class="fld" id="gp" type="password" placeholder="Palavra-passe" autocomplete="current-password"><p class="err" id="gerr"></p><button class="btn" data-a="login">Entrar</button>`;return}
 st.gd=st.gd||HOJE;
 B.innerHTML=`<div class="top2"><strong>Gestão</strong><span><button class="btn ghost sm" data-a="logout">Sair</button> <button class="x" data-a="close" aria-label="Fechar">✕</button></span></div><p class="msg" id="src"></p><div id="gb"></div>`;
-$("#src").textContent=(DB?"Dados também guardados na base de dados.":"As marcações ficam guardadas neste navegador.")+" Clientes de exemplo (dados falsos) nas vagas ocupadas.";await dbSync();gdraw()}
+$("#src").textContent=on()?"Ligado ao servidor.":"Servidor não configurado.";await dbSync();gdraw()}
 sload();
 
-function login(){if($("#gu").value.trim()=="1234"&&$("#gp").value=="uiuiui"){st.auth=true;gview()}else $("#gerr").textContent="Credenciais erradas."}
-function show(){M.classList.add("open");document.body.style.overflow="hidden";view()}
-function openM(id){st.g=false;st.step=1;st.rec=null;st.time="";if(id)st.sel=new Set([+id]);else if(!st.sel.size)st.sel=new Set([2]);st.day=DAYS.find(k=>k>=HOJE&&fst(k,sum().m).length)||"";show()}
+async function login(){const e=$("#gu").value.trim(),p=$("#gp").value;try{await signIn(e,p);st.auth=true;await dbSync();gview()}catch(x){$("#gerr").textContent="Credenciais erradas ou servidor indisponível."}}
+function show(){M.classList.add("open");document.body.style.overflow="hidden";view();tick()}
+function openM(id){st.g=false;st.step=1;st.rec=null;st.time="";if(id)st.sel=new Set([+id]);else if(!st.sel.size)st.sel=new Set([2]);st.day=DAYS.find(k=>k>=HOJE&&fst(k,sum().m).length)||"";{const b=new Date(),d=st.day?new Date(st.day+"T12:00"):b;st.mo=(d.getFullYear()-b.getFullYear())*12+d.getMonth()-b.getMonth()}show()}
 function closeM(){st.edit=false;DR=null;ppx();M.classList.remove("open");document.body.style.overflow=""}
 document.addEventListener("click",e=>{
 if(PP&&!e.target.closest("#pp")&&!e.target.closest("[data-bk]"))ppx();
@@ -389,11 +414,12 @@ const fr=e.target.closest("[data-fr]");if(fr&&st.edit&&st.s1){const b=DR.find(x=
 const ga=e.target.closest("[data-ga]");if(ga){gact(ga.dataset.ga);return}
 
 const g=e.target.closest("[data-g]");if(g){st.gd=g.dataset.g;st.s1="";gdraw();return}
+const mo=e.target.closest("[data-mo]");if(mo){st.mo=Math.max(0,Math.min(3,(st.mo||0)+ +mo.dataset.mo));view();return}const gm=e.target.closest("[data-gmo]");if(gm){st.gmo=Math.max(-3,Math.min(6,(st.gmo||0)+ +gm.dataset.gmo));gdraw();return}
 const sb=e.target.closest("[data-s]");if(sb){st.sel=new Set([+sb.dataset.s]);view();return}
 if(e.target.closest("[data-gest]")){st.g=true;show();return}
 const o=e.target.closest("[data-open]");if(o){e.preventDefault();openM(o.dataset.open);return}
 if(e.target===M){closeM();return}
-const a=e.target.closest("[data-a]");if(a){const k=a.dataset.a;if(k=="close")closeM();if(k=="ppx")ppx();if(k=="nosave")$("#cm").textContent="Tudo bem, não ficou guardada no calendário. Os detalhes estão no e-mail de confirmação.";if(k=="mail"){const m=$("#em"),r=st.rec;m.innerHTML=m.innerHTML?"":`<div class="em">${esc(mailTxt(r))}</div><a class="btn ghost sm" href="${esc("mailto:"+r.mail+"?subject="+encodeURIComponent("Marcação confirmada: Mustache Man")+"&body="+encodeURIComponent(mailTxt(r)))}">Abrir no meu e-mail</a>`}if(k=="next"){if(st.step==4&&!val())return;st.step++;view()}if(k=="back"){st.step--;view()}if(k=="conf")conf();if(k=="login")login();if(k=="logout"){st.auth=false;view()}return}
+const a=e.target.closest("[data-a]");if(a){const k=a.dataset.a;if(k=="close")closeM();if(k=="ppx")ppx();if(k=="nosave")$("#cm").textContent="Tudo bem, não ficou guardada no calendário. Os detalhes estão no e-mail de confirmação.";if(k=="mail"){const m=$("#em"),r=st.rec;m.innerHTML=m.innerHTML?"":`<div class="em">${esc(mailTxt(r))}</div><a class="btn ghost sm" href="${esc("mailto:"+r.mail+"?subject="+encodeURIComponent("Marcação confirmada: Mustache Man")+"&body="+encodeURIComponent(mailTxt(r)))}">Abrir no meu e-mail</a>`}if(k=="next"){if(st.step==4&&!val())return;st.step++;view()}if(k=="back"){st.step--;view()}if(k=="conf")conf();if(k=="login")login();if(k=="logout"){st.auth=false;TOK=RTK=null;dbSync();view()}return}
 const d=e.target.closest("[data-d]");if(d){st.day=d.dataset.d;st.time="";view();return}
 const t=e.target.closest("[data-t]");if(t){st.time=t.dataset.t;view();return}
 const x=e.target.closest("[data-del]");if(x){if(x.dataset.sure)doDel(x.dataset.del);else{x.dataset.sure=1;x.textContent="Confirmar: apagar"}return}
