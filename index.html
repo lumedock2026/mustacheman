@@ -359,7 +359,7 @@ function isOpen(k){return k in WD?WD[k]=="1":defOpen(k)}
 const wopen=k=>WDR&&k in WDR?WDR[k]=="1":isOpen(k);
 const hl=k=>isHol(k)?"<small>(feriado)</small>":"";
 /* E-mails (EmailJS). Preencher depois de criar a conta. */
-const EJ={service:"",key:"",cancel:"",confirm:""};
+const EJ={service:"service_nlo698i",key:"MVMPiP0D0IKnuewgw",cancel:"template_jvij9gz",confirm:"template_c1r85lo"}; // key = Public Key do EmailJS (Account > General)
 const ejOn=t=>!!(EJ.service&&EJ.key&&t);
 async function ejSend(t,p){if(!ejOn(t))return false;try{const r=await fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({service_id:EJ.service,template_id:t,user_id:EJ.key,template_params:p})});return r.ok}catch(e){return false}}
 const cancelTxt=b=>`Olá ${b.name},\n\nLamentamos informar que a sua marcação na Mustache Man Barber Shop foi desmarcada, porque a barbearia não vai estar disponível nessa data e hora.\n\nServiço: ${b.svc}\nData: ${fd(b.day)} (${wd(b.day)})\nHora: ${b.time}\n\nPode fazer uma nova marcação no nosso site ou contactar-nos. Pedimos desculpa pelo incómodo.\n\nLisete\nR. 20 de Setembro 49, 3560-157 Sátão`;
