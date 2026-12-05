@@ -99,7 +99,7 @@ textarea.fld{resize:vertical}.btn.sm{padding:8px 14px;font-size:14px}
 button.dy{cursor:pointer}.dy small{font:11px Inter,sans-serif;color:var(--gold)}
 .dy.free{border-color:var(--gold)}.dy.sel{background:var(--gold);color:#0E0E0E}.dy.sel small{color:#0E0E0E}
 .dy.full{background:#060606;border-color:#101010;color:#4a4a4a;text-decoration:line-through}
-.dy.past{background:transparent;border-color:transparent;color:#444}
+.dy.past{background:repeating-linear-gradient(45deg,#1c1c1c 0 6px,#141414 6px 12px);border-color:#242424;color:#555;cursor:not-allowed}
 .dy.off{background:none;border:1px dashed #2b2b2b}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut);margin-bottom:12px}.leg i{display:inline-block;width:10px;height:10px;margin-right:5px}
 .box h3{font-size:16px;margin:18px 0 8px}.box h3.big{font-size:22px;margin:16px 0 10px}
@@ -289,11 +289,11 @@ const st={step:1,sel:new Set([2]),day:"",time:"",name:"",tel:"",mail:"",note:"",
 const M=$("#m"),B=$("#bx");
 tick();
 function sum(){const l=S.filter(s=>st.sel.has(s.id));return{l,t:l.reduce((a,s)=>a+s.p,0),m:l.reduce((a,s)=>a+s.m,0)}}
-function dstate(d){const k=iso(d);if(OFF.includes(k))return"off";if(k<HOJE)return"past";return fst(k,sum().m).length?"free":"full"}
+function dstate(d){const k=iso(d);if(OFF.includes(k))return"off";if(k<HOJE||(k==HOJE&&nowHM()>SL[SL.length-1]))return"past";return fst(k,sum().m).length?"free":"full"}
 function mgrid(o){const b=new Date(),y=b.getFullYear(),m=b.getMonth()+o,n=new Date(y,m+1,0).getDate(),c=[];for(let i=1;i<=n;i++){const d=new Date(y,m,i),w=d.getDay();if(w<2)continue;if(!c.length)for(let j=0;j<w-2;j++)c.push(null);c.push(d)}return{c,t:new Date(y,m,1).toLocaleDateString("pt-PT",{month:"long",year:"numeric"})}}
 const mnav=(a,o,lo,hi,t)=>`<div class="mnav"><button class="btn ghost sm" data-${a}="-1" ${o<=lo?"disabled":""} aria-label="Mês anterior">‹</button><b>${t}</b><button class="btn ghost sm" data-${a}="1" ${o>=hi?"disabled":""} aria-label="Mês seguinte">›</button></div>`;
 function cal(){const o=st.mo||0,{c,t}=mgrid(o);
-return mnav("mo",o,0,3,t)+`<div class="cal">${["Ter","Qua","Qui","Sex","Sáb"].map(x=>`<b>${x}</b>`).join("")}${c.map(d=>{if(!d)return"<span></span>";const s=dstate(d),k=iso(d);if(s=="off")return`<span class="dy off" aria-hidden="true"></span>`;if(s=="free")return`<button class="dy free${k==st.day?" sel":""}" data-d="${k}">${d.getDate()}<small>${vs(fst(k,45).length)}</small></button>`;return`<span class="dy ${s}" aria-label="${s=="full"?"Sem vagas":"Dia passado"}">${d.getDate()}</span>`}).join("")}</div><div class="leg"><span><i style="background:#262626;border:1px solid var(--gold)"></i>Com vaga</span><span><i style="background:#060606"></i>Sem vagas</span><span>Sem atendimento: domingo, segunda e feriados</span></div>`}
+return mnav("mo",o,0,6,t)+`<div class="cal">${["Ter","Qua","Qui","Sex","Sáb"].map(x=>`<b>${x}</b>`).join("")}${c.map(d=>{if(!d)return"<span></span>";const s=dstate(d),k=iso(d);if(s=="off")return`<span class="dy off" aria-hidden="true"></span>`;if(s=="free")return`<button class="dy free${k==st.day?" sel":""}" data-d="${k}">${d.getDate()}<small>${vs(fst(k,45).length)}</small></button>`;return`<span class="dy ${s}" aria-label="${s=="full"?"Sem vagas":"Dia passado"}">${d.getDate()}</span>`}).join("")}</div><div class="leg"><span><i style="background:#262626;border:1px solid var(--gold)"></i>Com vaga</span><span><i style="background:#060606"></i>Sem vagas</span><span><i style="background:repeating-linear-gradient(45deg,#1c1c1c 0 3px,#141414 3px 6px)"></i>Já passou</span><span>Sem atendimento: domingo, segunda e feriados</span></div>`}
 function times(){const {m}=sum(),ok=new Set(fst(st.day,m));return`<div class="slots">${SL.map(x=>{const o=ok.has(x);return`<button class="slot${o?"":" na"}${x==st.time?" sel":""}" data-t="${x}" ${o?"":"disabled"}>${x}</button>`}).join("")}</div>`}
 const endOf=r=>{const [h,mi]=r.time.split(":").map(Number),e=h*60+mi+r.min;return r.day.replace(/-/g,"")+"T"+pad(e/60|0)+pad(e%60)+"00"};
 const gcal=r=>"https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Mustache Man: "+r.svc)+"&dates="+r.day.replace(/-/g,"")+"T"+r.time.replace(":","")+"00/"+endOf(r)+"&ctz=Europe/Lisbon&location="+encodeURIComponent("Mustache Man Barber Shop, R. 20 de Setembro 49, 3560-157 Sátão, Portugal")+"&details="+encodeURIComponent("Marcação com a Lisete. Total "+r.total+"€.");
@@ -333,7 +333,7 @@ L.push({id:"f"+k+x,fake:1,day:k,time:x,i,sp,svc:v.n,total:v.p,min:v.m,name:n,tel
 let DR=null,TS=0,SCH=[];
 const DUR=45;
 function norm(a){const seen=new Set,out=[];(a||[]).forEach(b=>{if(!b||SL.indexOf(b.time)<0)return;const k=b.day+b.time;if(seen.has(k))return;seen.add(k);let v=S.find(x=>x.n==b.svc);if(!v){const n=String(b.svc||"").toLowerCase();v=S.find(x=>x.n==(/lavagem/.test(n)?"Cabelo + Lavagem":/completo/.test(n)?"Completo":/barba/.test(n)&&/(corte|cabelo)/.test(n)?"Cabelo + Barba":/barba/.test(n)?"Barba":"Corte de Cabelo"))}out.push({...b,svc:v.n,total:v.p,min:DUR})});return out}
-const DAYS=[];for(let n=-60;n<=120;n++){const d=new Date();d.setDate(d.getDate()+n);if(d.getDay()>1&&!OFF.includes(iso(d)))DAYS.push(iso(d))}
+const DAYS=[];for(let n=-60;n<=220;n++){const d=new Date();d.setDate(d.getDate()+n);if(d.getDay()>1&&!OFF.includes(iso(d)))DAYS.push(iso(d))}
 const SK="mm_sched_v3",sget=()=>{try{return JSON.parse(localStorage.getItem(SK))}catch(e){return null}};
 const vg=n=>n==1?"1 vaga livre":n+" vagas livres",vs=n=>n+(n==1?" vaga":" vagas"),spn=m=>Math.ceil(m/45),addm=(x,n)=>{const t=+x.slice(0,2)*60+ +x.slice(3)+n;return pad(t/60|0)+":"+pad(t%60)};
 const okspan=(i,n)=>i>=0&&!!SL[i+n-1]&&SL[i+n-1]==addm(SL[i],45*(n-1));
@@ -414,7 +414,7 @@ const fr=e.target.closest("[data-fr]");if(fr&&st.edit&&st.s1){const b=DR.find(x=
 const ga=e.target.closest("[data-ga]");if(ga){gact(ga.dataset.ga);return}
 
 const g=e.target.closest("[data-g]");if(g){st.gd=g.dataset.g;st.s1="";gdraw();return}
-const mo=e.target.closest("[data-mo]");if(mo){st.mo=Math.max(0,Math.min(3,(st.mo||0)+ +mo.dataset.mo));view();return}const gm=e.target.closest("[data-gmo]");if(gm){st.gmo=Math.max(-3,Math.min(6,(st.gmo||0)+ +gm.dataset.gmo));gdraw();return}
+const mo=e.target.closest("[data-mo]");if(mo){st.mo=Math.max(0,Math.min(6,(st.mo||0)+ +mo.dataset.mo));view();return}const gm=e.target.closest("[data-gmo]");if(gm){st.gmo=Math.max(-3,Math.min(6,(st.gmo||0)+ +gm.dataset.gmo));gdraw();return}
 const sb=e.target.closest("[data-s]");if(sb){st.sel=new Set([+sb.dataset.s]);view();return}
 if(e.target.closest("[data-gest]")){st.g=true;show();return}
 const o=e.target.closest("[data-open]");if(o){e.preventDefault();openM(o.dataset.open);return}
