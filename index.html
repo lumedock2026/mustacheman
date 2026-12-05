@@ -278,7 +278,7 @@ const pad=n=>String(n).padStart(2,"0");
 const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const fdate=k=>new Date(k+"T12:00").toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"});
-const HOJE=iso(new Date()); // data de hoje
+let HOJE=iso(new Date()); // data de hoje (atualiza sozinha)
 const OFF=["2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-31"]; // dias sem atendimento
 const FREE={};
 const WIN=60; // minutos livres em cada vaga
@@ -291,7 +291,7 @@ let DB=null,UID=null,DT=new Set();
 const st={step:1,sel:new Set([2]),day:"",time:"",name:"",tel:"",mail:"",note:"",g:false,auth:false,rec:null};
 const M=$("#m"),B=$("#bx");
 function sum(){const l=S.filter(s=>st.sel.has(s.id));return{l,t:l.reduce((a,s)=>a+s.p,0),m:l.reduce((a,s)=>a+s.m,0)}}
-function dstate(d){const k=iso(d);if(k<HOJE||(k==HOJE&&nowHM()>SL[SL.length-1]))return"past";if(!isOpen(k))return"off";return fst(k,sum().m).length?"free":"full"}
+function dstate(d){const k=iso(d);if(k<HOJE||(k==HOJE&&nowHM()>addm(SL[SL.length-1],5)))return"past";if(!isOpen(k))return"off";return fst(k,sum().m).length?"free":"full"}
 function mgrid(o){const b=new Date(),y=b.getFullYear(),m=b.getMonth()+o,n=new Date(y,m+1,0).getDate(),c=[],f=(new Date(y,m,1).getDay()+6)%7;for(let j=0;j<f;j++)c.push(null);for(let i=1;i<=n;i++)c.push(new Date(y,m,i));return{c,t:new Date(y,m,1).toLocaleDateString("pt-PT",{month:"long",year:"numeric"})}}
 const mnav=(a,o,lo,hi,t)=>`<div class="mnav"><button class="btn ghost sm" data-${a}="-1" ${o<=lo?"disabled":""} aria-label="Mês anterior">‹</button><b>${t}</b><button class="btn ghost sm" data-${a}="1" ${o>=hi?"disabled":""} aria-label="Mês seguinte">›</button></div>`;
 function cal(){const o=st.mo||0,{c,t}=mgrid(o);
@@ -343,7 +343,7 @@ const dayOf=(l,k)=>l.filter(b=>b.day==k).map(b=>({...b,i:SL.indexOf(b.time),sp:s
 const bset=k=>new Set((BH[k]||[]).map(t=>SL.indexOf(t)).filter(i=>i>=0));
 const occ=(l,k)=>{const o=new Set;dayOf(l,k).forEach(b=>{for(let j=0;j<b.sp;j++)o.add(b.i+j)});bset(k).forEach(i=>o.add(i));return o};
 const fits=(k,i,m)=>{const o=occ(SCH,k),n=spn(m);if(!okspan(i,n))return false;for(let j=0;j<n;j++)if(o.has(i+j))return false;return true};
-const nowHM=()=>{const d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())},fst=(k,m)=>SL.filter((x,i)=>isOpen(k)&&fits(k,i,m)&&!(k==HOJE&&x<=nowHM()));
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())},fst=(k,m)=>SL.filter((x,i)=>isOpen(k)&&fits(k,i,m)&&!(k==HOJE&&addm(x,5)<nowHM()));
 function seedAll(){return[]}
 function sload(){SCH=[];TS=0}
 /* ===== Dias de trabalho, feriados e e-mails ===== */
@@ -411,6 +411,7 @@ K1.forEach(k=>{if(!K0.has(k)){const b=nxt.find(x=>sk(x.day,x.time)==k);w.push(sl
 if(w.length)await fs(":commit",{m:"POST",b:{writes:w}});SCH=norm(nxt);return true}catch(e){await dbSync();return false}}
 function rf(){if(!M.classList.contains("open"))return;if(st.g&&st.auth&&!st.edit&&$("#gb"))gdraw();else if(!st.g&&st.step==3)view()}
 setInterval(()=>{if(M.classList.contains("open")&&!st.edit)tick()},20000);
+setInterval(()=>{HOJE=iso(new Date());if(M.classList.contains("open")&&!st.edit)rf()},60000);
 const cur=()=>st.edit?DR:SCH,bad=b=>!okspan(b.i,b.sp);
 function groups(l,k){const it=dayOf(l,k).sort((a,b)=>a.i-b.i),g=[];it.forEach(b=>{const e=b.i+b.sp,G=g[g.length-1];if(b.i>=0&&G&&b.i<G.e){G.l.push(b);G.e=Math.max(G.e,e)}else g.push({l:[b],s:b.i,e})});return g}
 const hasConf=l=>DAYS.some(k=>groups(l,k).some(x=>x.l.length>1||x.l.some(bad)));
