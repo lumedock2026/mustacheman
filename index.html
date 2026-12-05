@@ -178,6 +178,7 @@ select.fld{appearance:auto}
 .nph{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--ln)}
 .npi{padding:10px 14px;border-bottom:1px solid var(--ln);display:flex;flex-direction:column;gap:2px;font-size:14px}.npi small{color:var(--mut)}.npi.nw{border-left:3px solid var(--gold);background:#221e12}
 #toast{position:fixed;top:76px;right:16px;z-index:400;max-width:300px;background:#1f1f1f;border:1px solid var(--gold);padding:14px 16px;font-size:14px;line-height:1.4;box-shadow:0 8px 30px #000a;animation:tin .25s}@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+.npi[data-nb]{cursor:pointer}.npi[data-nb]:hover{background:#2a2412}.bl.o.flash{animation:bkf 3s ease-out}@keyframes bkf{0%,55%{box-shadow:0 0 0 3px var(--gold),0 0 22px var(--gold);filter:brightness(1.25)}100%{box-shadow:none;filter:none}}
 @media(max-width:700px){.adm .nm{display:none}}@media(max-width:520px){.bell{width:36px;height:36px}.adm{gap:6px}}
 .bar .btn,.logo span,.adm .nm{white-space:nowrap}.adm{flex-shrink:0}
 @media(max-width:1180px){header nav{display:none}}
@@ -468,8 +469,17 @@ let SEEN=(()=>{try{return localStorage.getItem("mm_seen")||""}catch(e){return""}
 const dmy=k=>new Date(k+"T12:00").toLocaleDateString("pt-PT",{weekday:"short",day:"numeric",month:"short"}),ago=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?"agora":m<60?"há "+m+" min":m<1440?"há "+(m/60|0)+" h":"há "+(m/1440|0)+" d"},lastB=()=>SCH.filter(b=>b.at).sort((a,b)=>a.at<b.at?1:-1);
 function admUI(){const on=!!(st.auth&&TOK);document.querySelector("header [data-gest]").textContent=on?"Gestão":"Login";$("#adm").hidden=!on;if(!on){$("#np").hidden=true;return}const n=lastB().filter(b=>!SEEN||b.at>SEEN).length,g=$("#bdg");g.hidden=!n;g.textContent=n>9?"9+":n;if(!$("#np").hidden)npDraw()}
 function toast(h){const t=$("#toast");t.innerHTML=h;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},6000)}
-function notifCheck(){if(!(st.auth&&TOK)){KN=null;admUI();return}const ids=SCH.map(b=>b.id);if(KN===null){KN=new Set(ids);if(!SEEN){SEEN=new Date().toISOString();try{localStorage.setItem("mm_seen",SEEN)}catch(e){}}const n=lastB().filter(b=>b.at>SEEN).length;if(n)toast(`<b>${n} ${n==1?"nova marcação":"novas marcações"}</b> desde a última visita`)}else{const nw=SCH.filter(b=>!KN.has(b.id)&&b.at).sort((a,b)=>a.at<b.at?1:-1);ids.forEach(i=>KN.add(i));if(nw.length){const b=nw[0];toast(`<b>Nova marcação</b><br>${esc(b.name)}, ${esc(b.svc)}<br>${esc(dmy(b.day))}, ${esc(b.time)}${nw.length>1?`<br>+${nw.length-1} outra(s)`:""}`)}}admUI()}
-function npDraw(){const l=lastB().slice(0,10);$("#np").innerHTML=`<div class="nph"><b>Últimas marcações</b><button class="x" data-bell="x" aria-label="Fechar">✕</button></div>`+(l.length?l.map(b=>`<div class="npi${SV&&b.at<=SV?"":" nw"}"><b>${esc(b.name)}</b><small>${esc(b.svc)} · ${esc(dmy(b.day))}, ${esc(b.time)}</small><small>Marcado ${ago(b.at)}</small></div>`).join(""):'<p class="msg" style="padding:12px">Ainda sem marcações.</p>')}
+function notifCheck(){if(!(st.auth&&TOK)){KN=null;admUI();return}const ids=SCH.map(b=>b.id);if(KN===null){KN=new Set(ids);if(!SEEN){SEEN=new Date().toISOString();try{localStorage.setItem("mm_seen",SEEN)}catch(e){}}const n=lastB().filter(b=>b.at>SEEN).length;if(n)toast(`<b>${n} ${n==1?"nova marcação":"novas marcações"}</b> desde a última visita`)}else{const nw=SCH.filter(b=>!KN.has(b.id)&&b.at).sort((a,b)=>a.at<b.at?1:-1);ids.forEach(i=>KN.add(i));if(nw.length){const b=nw[0];toast(`<div data-nb="${esc(b.id)}" style="cursor:pointer"><b>Nova marcação</b><br>${esc(b.name)}, ${esc(b.svc)}<br>${esc(dmy(b.day))}, ${esc(b.time)}${nw.length>1?`<br>+${nw.length-1} outra(s)`:""}</div>`)}}admUI()}
+function npDraw(){const l=lastB().slice(0,10);$("#np").innerHTML=`<div class="nph"><b>Últimas marcações</b><button class="x" data-bell="x" aria-label="Fechar">✕</button></div>`+(l.length?l.map(b=>`<div class="npi${SV&&b.at<=SV?"":" nw"}" role="button" tabindex="0" data-nb="${esc(b.id)}"><b>${esc(b.name)}</b><small>${esc(b.svc)} · ${esc(dmy(b.day))}, ${esc(b.time)}</small><small>Marcado ${ago(b.at)}</small></div>`).join(""):'<p class="msg" style="padding:12px">Ainda sem marcações.</p>')}
+function goBk(id){const b=SCH.find(x=>x.id==id);if(!b){toast("Esta marcação já não existe.");$("#np").hidden=true;return}
+$("#np").hidden=true;$("#toast").hidden=true;ppx();
+const d=new Date(b.day+"T12:00"),n=new Date();st.gmo=Math.max(-3,Math.min(6,(d.getFullYear()-n.getFullYear())*12+d.getMonth()-n.getMonth()));
+st.g=true;st.gd=b.day;st.fbk=id;
+if(M.classList.contains("open")&&(st.gt||"m")=="m"&&st.auth&&$("#gb")){gdraw();return}
+st.gt="m";st.edit=false;DR=null;WDR=null;BHR=null;WCR=null;WGp=null;WMSG="";
+if(M.classList.contains("open"))gview();else show()}
+const __gd=gdraw;gdraw=function(){__gd.apply(this,arguments);if(st.fbk&&(st.gt||"m")=="m"){const e=document.querySelector('#gb [data-bk="'+st.fbk+'"]');if(e){st.fbk="";e.scrollIntoView({block:"center",behavior:"smooth"});e.classList.add("flash");setTimeout(()=>e.classList.remove("flash"),3000)}}};
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.dataset&&e.target.dataset.nb)goBk(e.target.dataset.nb)});
 const __db=dbSync;dbSync=async function(){const r=await __db.apply(this,arguments);notifCheck();return r};
 const __view=view;view=function(){__view();if(!st.g&&!B.querySelector(".by")){const im=document.querySelector("footer .by img");B.insertAdjacentHTML("beforeend",`<p class="by">Created by ${im?`<img src="${im.src}" alt="" width="22" height="23">`:""} <b>Lumedock</b></p>`)}};
 let LM=nowHM();setInterval(()=>{const n=nowHM();if(n==LM)return;LM=n;if(!M.classList.contains("open"))return;if(st.g){if(st.auth&&$("#gb")&&!st.edit&&(st.gt||"m")=="m")gdraw()}else if(st.step==3)view()},15000);
@@ -520,6 +530,7 @@ const fr=e.target.closest("[data-fr]");if(fr&&st.edit&&st.s1){const b=DR.find(x=
 const gt=e.target.closest("[data-gt]");if(gt){st.gt=gt.dataset.gt;st.edit=false;DR=null;WDR=null;BHR=null;WCR=null;WGp=null;WMSG="";ppx();gview();return}
 const eb=e.target.closest("[data-eye]");if(eb){const i=$("#gp"),sh=i.type=="password";i.type=sh?"text":"password";eb.setAttribute("aria-pressed",sh);eb.setAttribute("aria-label",sh?"Esconder palavra-passe":"Mostrar palavra-passe");eb.querySelector(".sl").style.display=sh?"":"none";return}
 const hwb=e.target.closest("[data-hw]");if(hwb){const q=hwS(),d=+hwb.dataset.hw;q.has(d)?q.delete(d):q.add(d);wdraw();return}
+const nb=e.target.closest("[data-nb]");if(nb){goBk(nb.dataset.nb);return}
 const bl=e.target.closest("[data-bell]");if(bl){const o=$("#np");if(bl.dataset.bell=="x"||!o.hidden)o.hidden=true;else{SV=SEEN;npDraw();o.hidden=false;SEEN=new Date().toISOString();try{localStorage.setItem("mm_seen",SEEN)}catch(x){}admUI()}return}
 if(!e.target.closest("#np"))$("#np").hidden=true;
 const hmb=e.target.closest("[data-hm]");if(hmb){st.hm=hmb.dataset.hm;wdraw();return}
