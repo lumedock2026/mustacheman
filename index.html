@@ -180,7 +180,11 @@ select.fld{appearance:auto}
 #toast{position:fixed;top:76px;right:16px;z-index:400;max-width:300px;background:#1f1f1f;border:1px solid var(--gold);padding:14px 16px;font-size:14px;line-height:1.4;box-shadow:0 8px 30px #000a;animation:tin .25s}@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
 @media(max-width:700px){.adm .nm{display:none}}@media(max-width:520px){.bell{width:36px;height:36px}.adm{gap:6px}}
 .bar .btn,.logo span,.adm .nm{white-space:nowrap}.adm{flex-shrink:0}
-@media(max-width:1080px){header nav{display:none}}
+@media(max-width:1180px){header nav{display:none}}
+.bar{align-items:center}.adm{align-self:center;gap:10px;margin-left:8px;padding-left:14px;border-left:1px solid var(--ln)}
+.adm .btn,.adm .bell{box-sizing:border-box;height:45px;margin:0;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;line-height:1}.adm .bell{width:45px;padding:0}
+@media(max-width:700px){.adm{margin-left:0;padding-left:8px}}@media(max-width:520px){.adm .btn,.adm .bell{height:34px}.adm .btn{padding:0 10px}.adm .bell{width:34px}.adm{gap:6px}}
+@media(min-width:701px){.adm{gap:8px;margin-left:0;padding-left:10px}.adm .btn{padding:0 14px}.bar{gap:12px}.bar>nav{gap:14px}}
 </style>
 </head>
 <body>
