@@ -178,6 +178,10 @@ select.fld{appearance:auto}
 .avb{position:relative;white-space:nowrap}.avb .bdg{position:static;display:inline-flex;margin-left:6px;vertical-align:middle}
 #av{position:fixed;top:68px;right:12px;width:min(380px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--gold);z-index:61;box-shadow:0 8px 30px #000a}
 .avi{padding:12px 14px;border-bottom:1px solid var(--ln);display:flex;flex-direction:column;gap:3px;font-size:14px}.avi small{color:var(--mut)}.avi .btn{margin-top:8px;align-self:flex-start;text-decoration:none}
+.nx{display:block;font-size:12px;color:var(--gold);margin-top:2px}
+.trab{display:flex;align-items:center;gap:10px;margin:12px 0 6px;font-size:16px;font-weight:600;cursor:pointer}.trab input{width:20px;height:20px;accent-color:#22c55e}
+.wkp{position:fixed;inset:0;background:#000b;z-index:9999;display:flex;align-items:flex-end;justify-content:center}.wkp[hidden]{display:none}
+.wkb{background:var(--card);border:1px solid var(--gold);width:min(460px,100%);max-height:92vh;overflow:auto;padding:18px 18px 16px}.wkl{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--ln);font-size:14px}.wkl i{color:var(--gold)}.wkb h3{font-size:20px;margin:0 0 8px}.wkb .cal .dy{aspect-ratio:auto;height:46px}.wkb .tbar{position:sticky;bottom:-16px;background:var(--card);padding:10px 0 4px}
 #np{position:fixed;top:68px;right:12px;width:min(360px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--gold);z-index:60;box-shadow:0 8px 30px #000a}
 .nph{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--ln)}
 .npi{padding:10px 14px;border-bottom:1px solid var(--ln);display:flex;flex-direction:column;gap:2px;font-size:14px}.npi small{color:var(--mut)}.npi.nw{border-left:3px solid var(--gold);background:#221e12}
@@ -256,7 +260,7 @@ select.fld{appearance:auto}
 <div class="rv">
 <h2>Visite-nos</h2>
 <p>R. 20 de Setembro 49, 3560-157 Sátão, Portugal</p>
-<dl><dt>Terça a sábado</dt><dd data-hrs>09:00–12:00 e 14:00–19:00</dd><dt>Domingo e segunda</dt><dd>Fechado</dd></dl>
+<dl id="hdl"><dt>Terça a sábado</dt><dd data-hrs>09:00–12:00 e 14:00–19:00</dd><dt>Domingo e segunda</dt><dd>Fechado</dd></dl>
 <div class="quick">
 <a class="btn" data-tel href="#">Ligar</a>
 <a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Mustache%20Man%20R.%2020%20de%20Setembro%2049%2C%203560-157%20S%C3%A1t%C3%A3o%2C%20Portugal">Google Maps</a>
@@ -378,18 +382,18 @@ try{dlFile("marcacao-mustache-man.ics","text/calendar",txt);$("#cm").textContent
 
 
 const NM=["Rui Martins","Tiago Pereira","António Ferreira","João Almeida","Pedro Costa","Miguel Rocha","Carlos Silva","Diogo Santos","André Lopes","Nuno Carvalho","Hugo Ribeiro","Bruno Gomes","Fábio Teixeira","Ricardo Pinto","Paulo Marques","Sérgio Dias","David Moreira","Rafael Cardoso","Gonçalo Matos","Filipe Sousa","Luís Correia","Marco Antunes","Vítor Nunes","Daniel Faria","Manuel Pires","Tomás Lima","Henrique Alves","Joaquim Neves","Carla Santos","Ana Duarte"],NT=["Cliente habitual","","","Pediu degradé baixo","","Chega 5 min antes","","Prefere máquina nº 2","",""];
-let AM=SL.filter(x=>x<"12:00").length,BD=45,UD="",WC={},WCR=null,GH=null,WGp=null;
+let AM=SL.filter(x=>x<"12:00").length,BD=45,UD="",WC={},WCR=null,GH=null,WGp=null,WK={},WKp=null;
 const DEFC={from:540,to:1140,dur:45},gbase=()=>GH||DEFC,gdef=()=>WGp||gbase(),cf0=k=>({...gbase(),...(WC[k]||{})}),cf1=k=>WCR&&k in WCR?WCR[k]:cf0(k),isDefC=c=>JSON.stringify(c)==JSON.stringify(gdef()),tmS=m=>pad(m/60|0)+":"+pad(m%60);
 function useDay(k){const c=cf1(k),u=[c.from,c.to,c.dur].join();if(u==UD)return;UD=u;BD=c.dur;SL.length=0;[[c.from,Math.min(c.to,720)],[Math.max(c.from,840),c.to]].forEach(([a,b])=>{for(let x=a;x+BD<=b;x+=BD)SL.push(tmS(x))});AM=SL.filter(x=>x<"12:00").length}
-function hoursText(){const g=gbase(),m=g.from<720?[g.from,Math.min(g.to,720)]:null,a=g.to>840?[Math.max(g.from,840),g.to]:null,r=[m,a].filter(x=>x&&x[1]>x[0]).map(x=>tmS(x[0])+"–"+tmS(x[1])).join(" e ");document.querySelectorAll("[data-hrs]").forEach(e=>e.textContent=r||"Fechado")}
-try{GH=JSON.parse(localStorage.getItem("mm_gh")||"null")}catch(e){}hoursText();
+function hoursText(){const g=gbase(),m=g.from<720?[g.from,Math.min(g.to,720)]:null,a=g.to>840?[Math.max(g.from,840),g.to]:null,r=[m,a].filter(x=>x&&x[1]>x[0]).map(x=>tmS(x[0])+"–"+tmS(x[1])).join(" e ");document.querySelectorAll("[data-hrs]").forEach(e=>e.textContent=r||"Fechado");typeof hrsDl=="function"&&hrsDl()}
+try{GH=JSON.parse(localStorage.getItem("mm_gh")||"null")}catch(e){}try{WK=JSON.parse(localStorage.getItem("mm_wk")||"{}")||{}}catch(e){WK={}}hoursText();
 const wChC=()=>Object.keys(WCR||{}).filter(k=>JSON.stringify(cf1(k))!=JSON.stringify(cf0(k)));
-const hwS=()=>st.hw=st.hw||new Set([0,1,2,3,4,5,6]),dow=k=>new Date(k+"T12:00").getDay(),HN=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
-const htg=()=>st.hm=="a"?DAYS.filter(k=>k>=HOJE&&wopen(k)&&hwS().has(dow(k))):[...(st.hs||[])].sort();
+const hwS=()=>st.hw=st.hw||new Set([2,3,4,5,6]),dow=k=>new Date(k+"T12:00").getDay(),HN=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const htg=()=>st.hm!="d"?DAYS.filter(k=>k>=HOJE&&wopen(k)&&hwS().has(dow(k))):[...(st.hs||[])].sort();
 function cfgUI(){const c=st.hc=st.hc||{...gbase()};return`<div class="fg"><label class="sm">Começa<input class="fld" type="time" step="300" data-wc="from" value="${tmS(c.from)}"></label><label class="sm">Acaba<input class="fld" type="time" step="300" data-wc="to" value="${tmS(c.to)}"></label><label class="sm">Bloco (min)<input class="fld" type="number" min="15" max="180" step="5" data-wc="dur" value="${c.dur}"></label></div><p class="msg">Pausa de almoço: 12:00 às 14:00.</p>`}
-function hdraw(){const o=st.wmo||0,{c,t}=mgrid(o),A=st.hm=="a",hs=st.hs=st.hs||new Set,ch=wCh(),chH=wChH(),chC=wChC(),aff=wAff(ch,chH,chC),nc=new Set([...ch,...chH,...chC]).size,n=htg().length;
+function hdraw(){const o=st.wmo||0,{c,t}=mgrid(o),A=st.hm!="d",hs=st.hs=st.hs||new Set,ch=wCh(),chH=wChH(),chC=wChC(),aff=wAff(ch,chH,chC),nc=new Set([...ch,...chH,...chC]).size||(WKp?1:0),n=htg().length;
 const cells=c.map(d=>{if(!d)return"<span></span>";const k=iso(d);if(k<HOJE||!wopen(k))return`<span class="dy ${k<HOJE?"past":"off"}">${d.getDate()}</span>`;const cc=cf1(k);return`<button class="dy hc gf${hs.has(k)?" gs":""}" data-hd="${k}">${d.getDate()}<small>${tmS(cc.from)}</small><small>${tmS(cc.to)}</small><small>${cc.dur} min</small></button>`}).join("");
-$("#gb").innerHTML=`<div class="tabs"><button class="btn sm${A?" ghost":""}" data-hm="d">Escolher dias</button><button class="btn sm${A?"":" ghost"}" data-hm="a">Todos os dias</button></div>`+(WMSG?`<p class="msg">${WMSG}</p>`:"")+`<p class="msg">${A?"Aplica o mesmo horário a todos os dias de atendimento, a partir de hoje, e atualiza o horário de funcionamento do site (só se escolher todos os dias da semana). Horário atual no site: "+((document.querySelector("[data-hrs]")||{}).textContent||"")+".":"Toque nos dias a alterar. Cada dia mostra a hora de início, a hora de fecho e o tamanho do bloco."}</p>`+(A?"":mnav("wmo",o,-3,6,t)+`<div class="cal">${WN.map(x=>`<b>${x}</b>`).join("")}${cells}</div>`)+(A?`<p class="msg">Dias da semana a alterar:</p><div class="tbar">${[1,2,3,4,5,6,0].map(d=>`<button class="btn sm${hwS().has(d)?"":" ghost"}" data-hw="${d}">${HN[d]}</button>`).join("")}</div>`:"")+cfgUI()+`<div class="tbar"><button class="btn sm" data-happly="1" ${n?"":"disabled"}>${A?(htg().length==DAYS.filter(k=>k>=HOJE&&wopen(k)).length?"Aplicar a todos ("+n+" dias)":"Aplicar a "+n+" dias"):"Aplicar a "+n+" dia(s)"}</button><button class="btn ghost sm" data-hdef="1">Horário padrão</button></div>`+(nc?`<p class="msg" style="margin-top:14px">${nc} dia(s) com alterações${aff.length?`: <b>${aff.length} cliente(s) vão ser desmarcados</b>. Depois de guardar, aparece a lista para os avisar por WhatsApp.`:"."}</p><div class="tbar"><button class="btn sm ok2" data-wsave="1">Guardar</button> <button class="btn ghost sm" data-wreset="1">Repor</button></div>`:"")}
+$("#gb").innerHTML=`<div class="tabs"><button class="btn sm${A?"":" ghost"}" data-hm="a">Geral</button><button class="btn sm${A?" ghost":""}" data-hm="d">Dia a dia</button></div>`+(WMSG?`<p class="msg">${WMSG}</p>`:"")+`<p class="msg">${A?"Escolha os dias da semana e o horário de cada um. O horário aplica-se a partir de hoje. Para fechar um dia da semana em permanência, desmarque Trabalha.":"Toque nos dias a alterar. Cada dia mostra a hora de início, a hora de fecho e o tamanho do bloco."}</p>`+(A?"":mnav("wmo",o,-3,6,t)+`<div class="cal">${WN.map(x=>`<b>${x}</b>`).join("")}${cells}</div>`)+(A?`<p class="msg">Dias da semana a alterar:</p><div class="tbar">${[1,2,3,4,5,6,0].map(d=>`<button class="btn sm${hwS().has(d)?"":" ghost"}" data-hw="${d}">${HN[d]}</button>`).join("")}</div>${wkUI()}`:"")+cfgUI()+`<div class="tbar"><button class="btn sm" data-happly="1" ${n?"":"disabled"}>${A?(htg().length==DAYS.filter(k=>k>=HOJE&&wopen(k)).length?"Aplicar a todos ("+n+" dias)":"Aplicar a "+n+" dias"):"Aplicar a "+n+" dia(s)"}</button><button class="btn ghost sm" data-hdef="1">Horário padrão</button></div>`+(nc?`<p class="msg" style="margin-top:14px">${nc} dia(s) com alterações${aff.length?`: <b>${aff.length} cliente(s) vão ser desmarcados</b>. Depois de guardar, aparece a lista para os avisar por WhatsApp.`:"."}</p><div class="tbar"><button class="btn sm ok2" data-wsave="1">Guardar</button> <button class="btn ghost sm" data-wreset="1">Repor</button></div>`:"")}
 B.addEventListener("change",e=>{const f=e.target.dataset.wc;if(!f)return;const c=st.hc=st.hc||{...gbase()},v=e.target.value;if(v)c[f]=f=="dur"?Math.max(15,Math.min(180,+v||45)):+v.slice(0,2)*60+ +v.slice(3)});
 const nxt=x=>{const m=+x.slice(0,2)*60+ +x.slice(3)+45;return pad(m/60|0)+":"+pad(m%60)},rw=i=>i<AM?i+1:i+2;
 const rnd=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -419,7 +423,8 @@ function hols(y){if(HC[y])return HC[y];const a=y%19,b=Math.floor(y/100),c=y%100,
 [[0,1],[3,25],[4,1],[5,10],[7,15],[9,5],[10,1],[11,1],[11,8],[11,25]].forEach(([M,D])=>s.add(iso(new Date(y,M,D))));
 [-2,0,60].forEach(n=>{const x=new Date(E);x.setDate(E.getDate()+n);s.add(iso(x))});return HC[y]=s}
 const isHol=k=>hols(+k.slice(0,4)).has(k);
-function defOpen(k){return new Date(k+"T12:00").getDay()>1&&!OFF.includes(k)}
+function wkWork(d,k,R){R=R||WK;let w=d>1;((R&&R[d])||[]).forEach(r=>{if(r.f<=k)w=r.w==1});return w}
+function defOpen(k){return wkWork(new Date(k+"T12:00").getDay(),k)&&!OFF.includes(k)}
 function isOpen(k){return k in WD?WD[k]=="1":defOpen(k)}
 const wopen=k=>WDR&&k in WDR?WDR[k]=="1":isOpen(k);
 const hl=k=>isHol(k)?"<small>(feriado)</small>":"";
@@ -429,21 +434,21 @@ const bhCh=k=>(BH[k]||[]).slice().sort().join()!=bh(k).slice().sort().join();
 const wCh=()=>Object.keys(WDR||{}).filter(k=>(WDR[k]=="1")!=isOpen(k));
 const wChH=()=>Object.keys(BHR||{}).filter(bhCh);
 const wAff=(ch,chH,chC=wChC())=>SCH.filter(b=>(chC.includes(b.day)&&!(useDay(b.day),SL.includes(b.time)))||ch.some(k=>k==b.day&&WDR[k]=="0")||chH.some(k=>k==b.day&&bh(k).includes(b.time)&&!(BH[k]||[]).includes(b.time)));
-function wdraw(){if(st.gt=="h")return hdraw();const o=st.wmo||0,{c,t}=mgrid(o),H=st.wm=="h",ch=wCh(),chH=wChH(),chC=wChC(),aff=wAff(ch,chH,chC),nc=new Set([...ch,...chH,...chC]).size,kd=st.wdh=st.wdh||DAYS.find(k=>k>=HOJE&&wopen(k))||HOJE;
+function wdraw(){if(st.gt=="h")return hdraw();const o=st.wmo||0,{c,t}=mgrid(o),H=st.wm=="h",ch=wCh(),chH=wChH(),chC=wChC(),aff=wAff(ch,chH,chC),nc=new Set([...ch,...chH,...chC]).size||(WKp?1:0),kd=st.wdh=st.wdh||DAYS.find(k=>k>=HOJE&&wopen(k))||HOJE;
 const cells=c.map(d=>{if(!d)return"<span></span>";const k=iso(d),op=wopen(k);
 if(H){if(k<HOJE||!op)return`<span class="dy ${k<HOJE?"past":"off"}">${d.getDate()}${hl(k)}</span>`;const nh=bh(k).length;return`<button class="dy gf${k==kd?" gs":""}" data-wh="${k}">${d.getDate()}${isHol(k)?"<small>(feriado)</small>":""}${nh?"<small>−"+nh+" h</small>":""}</button>`}
 const nb=SCH.filter(b=>b.day==k).length;if(k<HOJE)return`<span class="dy past">${d.getDate()}${hl(k)}</span>`;const chg=WDR&&k in WDR&&(WDR[k]=="1")!=isOpen(k);return`<button class="dy ${op?"gf":"off"}${chg?" gs":""}" data-wd="${k}">${d.getDate()}${isHol(k)?"<small>(feriado)</small>":(op&&nb?"<small>"+nb+" marc.</small>":"")}</button>`}).join("");
 useDay(kd);const hrs=H?`<h3 class="big" style="margin-top:20px">${esc(fdate(kd))}</h3>`+(wopen(kd)?`<p class="msg">Toque nas horas em que não quer trabalhar. Essas horas deixam de aceitar marcações.</p><div class="slots">${SL.map(x=>{const off=bh(kd).includes(x),mk=SCH.some(b=>b.day==kd&&b.time==x);return`<button class="slot${off?" na":""}" data-hh="${x}">${x}${mk?"<small>marcado</small>":""}</button>`}).join("")}</div><div class="leg" style="margin-top:10px"><span><i style="background:#262626;border:1px solid var(--gold)"></i>Trabalha</span><span><i style="background:#060606"></i>Sem atendimento</span></div>`:`<p class="msg">Este dia está fechado. Abra-o no modo "Dia" para poder escolher horas.</p>`):"";
 $("#gb").innerHTML=`<div class="tabs"><button class="btn sm${H?" ghost":""}" data-wm="d">Dia</button><button class="btn sm${H?"":" ghost"}" data-wm="h">Horas</button></div>`+(WMSG?`<p class="msg">${WMSG}</p>`:"")+`<p class="msg">${H?"Escolha o dia e depois as horas em que não trabalha. Fechar uma hora com marcação desmarca o cliente e mostra o contacto para o avisar.":"Toque nos dias para abrir ou fechar. Fechar um dia com marcações desmarca os clientes e mostra os contactos para os avisar."}</p>`+mnav("wmo",o,-3,6,t)+`<div class="cal">${WN.map(x=>`<b>${x}</b>`).join("")}${cells}</div>`+(H?"":`<div class="leg"><span><i style="background:#22c55e"></i>Trabalha</span><span><i style="background:repeating-linear-gradient(45deg,#1c1c1c 0 3px,#141414 3px 6px)"></i>Não trabalha</span></div>`)+hrs+(nc?`<p class="msg" style="margin-top:14px">${nc} dia(s) com alterações${aff.length?`: <b>${aff.length} cliente(s) vão ser desmarcados</b>. Depois de guardar, aparece a lista para os avisar por WhatsApp.`:"."}</p><div class="tbar"><button class="btn sm ok2" data-wsave="1">Guardar</button> <button class="btn ghost sm" data-wreset="1">Repor</button></div>`:"")}
-async function wsave(){const ch=wCh(),chH=wChH(),chC=wChC(),days=[...new Set([...ch,...chH,...chC])];if(!days.length)return;
+async function wsave(){const ch=wCh(),chH=wChH(),chC=wChC(),days=[...new Set([...ch,...chH,...chC])];if(!days.length&&!WKp)return;
 const aff=wAff(ch,chH,chC);
 if(!confirm(aff.length?"Vai desmarcar "+aff.length+" cliente(s). Depois de guardar, aparece um botão de WhatsApp com o aviso pronto para cada um. Continuar?":"Guardar as alterações?"))return;
 const fin={};days.forEach(k=>fin[k]={v:WDR&&k in WDR?WDR[k]=="1":isOpen(k),h:bh(k).slice(),c:cf1(k)});
-const w=[];if(WGp)w.push({update:{name:nm("days/global"),...enc({day:"9999-global",open:"1",hrs:"",from:WGp.from,to:WGp.to,dur:WGp.dur})}});days.forEach(k=>{const {v,h,c}=fin[k];w.push(v==defOpen(k)&&!h.length&&isDefC(c)?{delete:nm("days/"+k)}:{update:{name:nm("days/"+k),...enc({day:k,open:v?"1":"0",hrs:h.join(","),from:c.from,to:c.to,dur:c.dur})}})});
+const WKold=WK;if(WKp)WK=WKp;const w=[];if(WKp)w.push({update:{name:nm("days/weekly"),...enc({day:"9999-weekly",open:"1",hrs:JSON.stringify(WKp),from:0,to:0,dur:0})}});if(WGp)w.push({update:{name:nm("days/global"),...enc({day:"9999-global",open:"1",hrs:"",from:WGp.from,to:WGp.to,dur:WGp.dur})}});days.forEach(k=>{const {v,h,c}=fin[k];w.push(v==defOpen(k)&&!h.length&&isDefC(c)?{delete:nm("days/"+k)}:{update:{name:nm("days/"+k),...enc({day:k,open:v?"1":"0",hrs:h.join(","),from:c.from,to:c.to,dur:c.dur})}})});
 aff.forEach(b=>{w.push({delete:nm("bookings/"+b.id)});w.push({delete:nm("slots/"+sk(b.day,b.time))})});
-try{for(let i=0;i<w.length;i+=400)await fs(":commit",{m:"POST",b:{writes:w.slice(i,i+400)}})}catch(e){alert("Não foi possível guardar"+(e&&e.status?" (erro "+e.status+")":"")+"."+(e&&e.status==403?" O servidor não deixou escrever os dias de trabalho: falta dar permissão no Firestore.":" Tente outra vez."));return}
+try{for(let i=0;i<w.length;i+=400)await fs(":commit",{m:"POST",b:{writes:w.slice(i,i+400)}})}catch(e){WK=WKold;alert("Não foi possível guardar"+(e&&e.status?" (erro "+e.status+")":"")+"."+(e&&e.status==403?" O servidor não deixou escrever os dias de trabalho: falta dar permissão no Firestore.":" Tente outra vez."));return}
 if(WGp){GH={...WGp};try{localStorage.setItem("mm_gh",JSON.stringify(GH))}catch(e){}}WGp=null;hoursText();days.forEach(k=>{const {v,h,c}=fin[k];if(isDefC(c))delete WC[k];else WC[k]=c;UD="";if(v==defOpen(k))delete WD[k];else WD[k]=v?"1":"0";if(h.length)BH[k]=h;else delete BH[k]});
-SCH=SCH.filter(b=>!aff.includes(b));WDR=null;BHR=null;WCR=null;WGp=null;
+SCH=SCH.filter(b=>!aff.includes(b));WDR=null;BHR=null;WCR=null;WGp=null;if(WKp){try{localStorage.setItem("mm_wk",JSON.stringify(WK))}catch(e){}}WKp=null;hoursText();
 let ok=0;const bad=[];pendAdd(aff);
 WMSG="Guardado."+(aff.length?" "+aff.length+" cliente(s) desmarcado(s). Use o botão <b>Avisar clientes</b>, no topo, para os avisar.":"")+(bad.length?" <b>Avise por WhatsApp:</b> "+bad.map(b=>{const u=waU(b.tel,cancelTxt(b));return esc(b.name)+" ("+esc(b.tel)+"), "+esc(fd(b.day))+" às "+esc(b.time)+(u?' <a href="'+esc(u)+'" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">enviar aviso</a>':"")}).join("; ")+".":"");
 wdraw()}
@@ -460,8 +465,8 @@ async function qry(col,from){const r=await fs(":runQuery",{m:"POST",b:{structure
 async function signIn(e,p){if(!on())throw 0;const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+FB.key,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:e,password:p,returnSecureToken:true})});if(!r.ok)throw 0;const d=await r.json();TOK=d.idToken;RTK=d.refreshToken;TEXP=Date.now()+(+d.expiresIn-60)*1000}
 const slotW=(d,t)=>({update:{name:nm("slots/"+sk(d,t)),...enc({day:d,time:t})},currentDocument:{exists:false}});
 const bkW=b=>({update:{name:nm("bookings/"+b.id),...enc({day:b.day,time:b.time,svc:b.svc,total:b.total,min:b.min,name:b.name,tel:b.tel,mail:b.mail,note:b.note||"",rem:b.rem||"",at:b.at||new Date().toISOString()})}});
-async function dbSync(){if(!on())return;try{if(TOK){const d=new Date();d.setDate(d.getDate()-60);SCH=norm(await qry("bookings",iso(d)))}else SCH=norm(await qry("slots",HOJE))}catch(e){}try{const w={},h={},c={};let g=null;(await qry("days",HOJE)).forEach(x=>{if(x.day=="9999-global"){g={from:+x.from,to:+x.to,dur:+x.dur};return}w[x.day]=x.open;if(x.hrs)h[x.day]=String(x.hrs).split(",").filter(Boolean);if(x.dur)c[x.day]={from:+x.from,to:+x.to,dur:+x.dur}});WD=w;BH=h;WC=c;GH=g;UD="";hoursText();try{g?localStorage.setItem("mm_gh",JSON.stringify(g)):localStorage.removeItem("mm_gh")}catch(e){}}catch(e){}}
-async function tick(){const p=JSON.stringify([SCH,WD,BH,WC,GH]);await dbSync();if(JSON.stringify([SCH,WD,BH,WC,GH])!=p)rf()}
+async function dbSync(){if(!on())return;try{if(TOK){const d=new Date();d.setDate(d.getDate()-60);SCH=norm(await qry("bookings",iso(d)))}else SCH=norm(await qry("slots",HOJE))}catch(e){}try{const w={},h={},c={};let g=null,wk={};(await qry("days",HOJE)).forEach(x=>{if(x.day=="9999-weekly"){try{wk=JSON.parse(x.hrs)||{}}catch(e){}return}if(x.day=="9999-global"){g={from:+x.from,to:+x.to,dur:+x.dur};return}w[x.day]=x.open;if(x.hrs)h[x.day]=String(x.hrs).split(",").filter(Boolean);if(x.dur)c[x.day]={from:+x.from,to:+x.to,dur:+x.dur}});WD=w;BH=h;WC=c;GH=g;WK=wk;try{localStorage.setItem("mm_wk",JSON.stringify(wk))}catch(e){}UD="";hoursText();try{g?localStorage.setItem("mm_gh",JSON.stringify(g)):localStorage.removeItem("mm_gh")}catch(e){}}catch(e){}}
+async function tick(){const p=JSON.stringify([SCH,WD,BH,WC,GH,WK]);await dbSync();if(JSON.stringify([SCH,WD,BH,WC,GH,WK])!=p)rf()}
 async function save(r){if(!on())throw 0;await fs(":commit",{m:"POST",b:{writes:[slotW(r.day,r.time),bkW(r)]}});SCH=norm([...SCH,r])}
 async function ssave(items,base){try{const prev=SCH,pm=new Map(prev.map(b=>[b.id,b])),ni=new Set(items.map(b=>b.id)),rem=prev.filter(b=>!ni.has(b.id)&&(!base||base.has(b.id))),ri=new Set(rem.map(b=>b.id)),nxt=[...prev.filter(b=>!ni.has(b.id)&&!ri.has(b.id)),...items],K0=new Set(prev.map(b=>sk(b.day,b.time))),K1=new Set(nxt.map(b=>sk(b.day,b.time))),w=[];
 K0.forEach(k=>{if(!K1.has(k))w.push({delete:nm("slots/"+k)})});rem.forEach(b=>w.push({delete:nm("bookings/"+b.id)}));
@@ -560,14 +565,14 @@ if(!e.target.closest("#np"))$("#np").hidden=true;
 const hmb=e.target.closest("[data-hm]");if(hmb){st.hm=hmb.dataset.hm;wdraw();return}
 const hdd=e.target.closest("[data-hd]");if(hdd){const q=st.hs=st.hs||new Set,k=hdd.dataset.hd;q.has(k)?q.delete(k):q.add(k);wdraw();return}
 if(e.target.closest("[data-hdef]")){st.hc={...gbase()};wdraw();return}
-if(e.target.closest("[data-happly]")){const f=st.hc=st.hc||{...gbase()};if(f.to-f.from<f.dur){WMSG="O horário tem de ter pelo menos um bloco.";wdraw();return}if(st.hm=="a"&&DAYS.every(k=>!(k>=HOJE&&wopen(k))||hwS().has(dow(k))))WGp={from:f.from,to:f.to,dur:f.dur};WCR=WCR||{};htg().forEach(k=>{WCR[k]={from:f.from,to:f.to,dur:f.dur}});WMSG="";wdraw();return}
+if(e.target.closest("[data-happly]")){const f=st.hc=st.hc||{...gbase()};if(f.to-f.from<f.dur){WMSG="O horário tem de ter pelo menos um bloco.";wdraw();return}if(st.hm!="d"&&DAYS.every(k=>!(k>=HOJE&&wopen(k))||hwS().has(dow(k))))WGp={from:f.from,to:f.to,dur:f.dur};WCR=WCR||{};htg().forEach(k=>{WCR[k]={from:f.from,to:f.to,dur:f.dur}});WMSG="";wdraw();return}
 const wmb=e.target.closest("[data-wm]");if(wmb){st.wm=wmb.dataset.wm;wdraw();return}
 const whd=e.target.closest("[data-wh]");if(whd){st.wdh=whd.dataset.wh;wdraw();return}
 const hh=e.target.closest("[data-hh]");if(hh){const kd=st.wdh,x=hh.dataset.hh,cur=bh(kd).slice(),ix=cur.indexOf(x);ix<0?cur.push(x):cur.splice(ix,1);BHR=BHR||{};BHR[kd]=cur;WMSG="";wdraw();return}
 const wd=e.target.closest("[data-wd]");if(wd){WDR=WDR||{};const k=wd.dataset.wd;WDR[k]=wopen(k)?"0":"1";WMSG="";wdraw();return}
 const wm=e.target.closest("[data-wmo]");if(wm){st.wmo=Math.max(-3,Math.min(6,(st.wmo||0)+ +wm.dataset.wmo));wdraw();return}
 if(e.target.closest("[data-wsave]")){wsave();return}
-if(e.target.closest("[data-wreset]")){WDR=null;BHR=null;WCR=null;WGp=null;wdraw();return}
+if(e.target.closest("[data-wreset]")){WDR=null;BHR=null;WCR=null;WGp=null;WKp=null;wdraw();return}
 const ga=e.target.closest("[data-ga]");if(ga){gact(ga.dataset.ga);return}
 
 const g=e.target.closest("[data-g]");if(g){st.gd=g.dataset.g;st.s1="";gdraw();return}
@@ -601,6 +606,42 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-av]"),p=do
 if(t){if(t.dataset.av=="x"||(t.dataset.av=="t"&&!p.hidden)){p.hidden=true;return}document.getElementById("np").hidden=true;pendDraw();p.hidden=false;return}
 const d=e.target.closest("[data-avd]");if(d){const i=+d.dataset.avd;setTimeout(()=>{PEND.splice(i,1);pendSave();if(!PEND.length)p.hidden=true;pendUI()},400)}
 if(e.target.closest("#bell")&&!p.hidden)p.hidden=true},true);
+</script>
+<script>
+/* Horário geral: separador "Geral", opção Trabalha com data de início e horário em vigor/futuro na página inicial */
+const WKN=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"],WKO=[1,2,3,4,5,6,0],shd=k=>fd(k).replace(/ de \d{4}$/,"");
+const WKDX=typeof WKD!="undefined"?WKD:{};
+const rgT=c=>{const m=c.from<720?[c.from,Math.min(c.to,720)]:null,a=c.to>840?[Math.max(c.from,840),c.to]:null;return[m,a].filter(x=>x&&x[1]>x[0]).map(x=>tmS(x[0])+"–"+tmS(x[1])).join(" e ")||"Fechado"};
+function hrsDl(){const el=document.getElementById("hdl");if(!el)return;const g=gbase(),rows=WKO.map(d=>{const c={...g,...(WKDX[d]||{})},R=(WK[d]||[]).slice().sort((a,b)=>a.f<b.f?-1:1),up=R.find(r=>r.f>HOJE);return{d,cur:wkWork(d,HOJE)?rgT(c):"Fechado",nx:up?(up.w==1?rgT(c):"Fechado"):null,nf:up?up.f:""}});
+const out=[];rows.forEach(r=>{const l=out.find(o=>o.cur==r.cur&&o.nx==r.nx&&o.nf==r.nf);if(l)l.ds.push(r.d);else out.push({...r,ds:[r.d]})});
+const lab=ds=>{const ix=ds.map(d=>WKO.indexOf(d)).sort((a,b)=>a-b),runs=[];ix.forEach(i=>{const l=runs[runs.length-1];if(l&&i==l[l.length-1]+1)l.push(i);else runs.push([i])});const it=[];runs.forEach(r=>{if(r.length>=3)it.push(WKN[WKO[r[0]]]+" a "+WKN[WKO[r[r.length-1]]].toLowerCase());else r.forEach(i=>it.push(WKN[WKO[i]]))});const x=it.map((t,i)=>i?t.charAt(0).toLowerCase()+t.slice(1):t);return x.length==1?x[0]:x.slice(0,-1).join(", ")+" e "+x[x.length-1]};
+el.innerHTML=out.map(o=>"<dt>"+lab(o.ds)+"</dt><dd>"+o.cur+(o.nx!=null&&o.nx!=o.cur?'<span class="nx">(a partir de '+shd(o.nf)+": "+o.nx+")</span>":"")+"</dd>").join("")}
+const wkFinal=(d,R)=>{const a=(R&&R[d])||[];return a.length?a[a.length-1].w==1:d>1};
+function wkUI(){const sel=[...hwS()],R=WKp||WK,all=sel.length&&sel.every(d=>wkFinal(d,R));
+const st2=WKO.map(d=>{const a=(R[d]||[]).slice().sort((x,y)=>x.f<y.f?-1:1),r=a[a.length-1],pend=!!(r&&WKp&&!(WK[d]||[]).some(x=>x.f==r.f&&x.w==r.w)),chg=r&&(pend||r.f>HOJE);
+if(chg)return`<div class="wkl"><span>${HN[d]}: ${r.w==1?"trabalha":"não trabalha"} ${r.f<=HOJE?"desde hoje":"a partir de "+esc(shd(r.f))}${pend?" <i>(por guardar)</i>":""}</span><span><button class="btn ghost sm" data-wkedit="${d}">Alterar</button> <button class="btn ghost sm" data-wkdel="${d}">Anular</button></span></div>`;
+return wkWork(d,HOJE,R)?"":`<div class="wkl"><span>${HN[d]}: não trabalha</span></div>`}).join("");
+return`<label class="trab"><input type="checkbox" data-wk="1" ${all?"checked":""} ${sel.length?"":"disabled"}> Trabalha</label><p class="msg">${sel.length?"Se mudar esta opção, escolhe a partir de que dia começa a valer, para não desmarcar clientes sem querer.":"Escolha pelo menos um dia da semana."}</p>`+(st2?`<div style="margin-bottom:10px">${st2}</div>`:"")}
+function wkpDraw(){let p=document.getElementById("wkp");if(!p){p=document.createElement("div");p.id="wkp";p.className="wkp";p.hidden=true;document.body.appendChild(p)}const s=st.wk;if(!s){p.hidden=true;return}
+const o=s.o||0,{c,t}=mgrid(o),ds=new Set(s.d),nm=s.d.map(d=>WKN[d].toLowerCase()).join(", "),
+cells=c.map(d=>{if(!d)return"<span></span>";const k=iso(d);if(k<HOJE)return`<span class="dy past">${d.getDate()}</span>`;if(!DAYS.includes(k))return`<span class="dy off">${d.getDate()}</span>`;const nb=SCH.filter(b=>b.day==k&&ds.has(dow(k))).length;return`<button class="dy gf${k==s.date?" gs":""}" data-wpd="${k}">${d.getDate()}${nb?"<small>"+nb+" marc.</small>":""}</button>`}).join("");
+const aff=s.date&&!s.want?SCH.filter(b=>b.day>=s.date&&ds.has(dow(b.day))).length:0;
+p.innerHTML=`<div class="wkb"><h3>${s.old?"Alterar o dia de início":"Em que dia começa?"}</h3><button class="btn sm" data-wpnow="1" style="width:100%;margin:2px 0 6px">Agora</button><p class="msg" style="margin-top:0">Agora: muda imediatamente (a partir de hoje). Ou escolha um dia no calendário.</p><p class="msg">${s.want?"Escolha o dia em que a barbearia passa a abrir":"Escolha o dia em que a barbearia passa a estar fechada"} (${esc(nm)}). Pode escolher qualquer dia. Os dias anteriores não mudam.</p>${mnav("wpo",o,0,6,t)}<div class="cal">${WN.map(x=>`<b>${x}</b>`).join("")}${cells}</div>`+(s.date?`<p class="msg" style="margin-top:12px;color:var(--tx)">${s.want?"Abre":"Fechada"} a partir de <b>${esc(fd(s.date))}</b>.${aff?` <b>${aff} cliente(s) vão ser desmarcados</b> quando guardar.`:""}</p>`:`<p class="msg" style="margin-top:12px">Toque num dia para escolher.</p>`)+`<div class="tbar"><button class="btn sm ok2" data-wpok="1" ${s.date?"":"disabled"}>Confirmar</button><button class="btn ghost sm" data-wpx="1">Cancelar</button></div></div>`;p.hidden=false}
+const wkEq=(A,B)=>JSON.stringify(WKO.map(d=>(A[d]||[]).slice().sort((x,y)=>x.f<y.f?-1:1)))==JSON.stringify(WKO.map(d=>(B[d]||[]).slice().sort((x,y)=>x.f<y.f?-1:1)));
+function wkStage(R2,from,ds){WDR=WDR||{};DAYS.forEach(k=>{if(k<from||!ds.includes(dow(k)))return;const des=wkWork(dow(k),k,R2)&&!OFF.includes(k),cur=isOpen(k);if(des!=cur)WDR[k]=des?"1":"0";else if(k in WDR)delete WDR[k]})}
+function wkSet(R2,from,ds){WKp=wkEq(R2,WK)?null:R2;wkStage(R2,from,ds)}
+function wkConfirm(date){const s=st.wk;if(!s)return;const R2=JSON.parse(JSON.stringify(WKp||WK));let from=date;s.d.forEach(x=>{if(s.old){from=s.old<from?s.old:from;R2[x]=(R2[x]||[]).filter(r=>r.f!=s.old)}R2[x]=(R2[x]||[]).filter(r=>r.f<date);R2[x].push({f:date,w:s.want?1:0})});wkSet(R2,from,s.d);st.wk=null;wkpDraw();WMSG="";wdraw()}
+const wkLast=d=>{const a=((WKp||WK)[d]||[]).slice().sort((x,y)=>x.f<y.f?-1:1);return a[a.length-1]};
+document.addEventListener("click",e=>{const wk=e.target.closest("[data-wk]");if(wk){e.preventDefault();const sel=[...hwS()];if(!sel.length)return;const R=WKp||WK;st.wk={d:sel,want:!sel.every(d=>wkFinal(d,R)),o:0,date:null};wkpDraw();return}
+const ed=e.target.closest("[data-wkedit]");if(ed){const d=+ed.dataset.wkedit,r=wkLast(d);if(!r)return;const t=new Date(r.f+"T12:00"),b=new Date(),o=Math.max(0,Math.min(6,(t.getFullYear()-b.getFullYear())*12+t.getMonth()-b.getMonth()));st.wk={d:[d],want:r.w==1,o,date:r.f<HOJE?null:r.f,old:r.f};wkpDraw();return}
+const dl=e.target.closest("[data-wkdel]");if(dl){const d=+dl.dataset.wkdel,r=wkLast(d);if(!r)return;const R2=JSON.parse(JSON.stringify(WKp||WK));R2[d]=(R2[d]||[]).filter(x=>x.f!=r.f);wkSet(R2,r.f,[d]);WMSG="";wdraw();return}
+if(!e.target.closest("#wkp"))return;
+const n=e.target.closest("[data-wpo]");if(n){st.wk.o=Math.max(0,Math.min(6,(st.wk.o||0)+ +n.dataset.wpo));wkpDraw();return}
+const d=e.target.closest("[data-wpd]");if(d){st.wk.date=d.dataset.wpd;wkpDraw();return}
+if(e.target.closest("[data-wpx]")||e.target===document.getElementById("wkp")){st.wk=null;wkpDraw();return}
+if(e.target.closest("[data-wpnow]")){wkConfirm(HOJE);wsave();return}
+if(e.target.closest("[data-wpok]")){if(st.wk&&st.wk.date)wkConfirm(st.wk.date);return}},true);
+hoursText();
 </script>
 </body>
 </html>
