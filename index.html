@@ -175,6 +175,9 @@ select.fld{appearance:auto}
 .adm{display:flex;align-items:center;gap:8px;margin-left:4px}.adm .nm{color:var(--tx);font-weight:600;font-size:14px;white-space:nowrap}
 .bell{position:relative;background:none;border:1px solid var(--ln);color:var(--tx);width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.bell:hover{border-color:var(--gold)}
 .bdg{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;border-radius:9px;background:#dc2626;color:#fff;font:700 11px Inter,sans-serif;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.avb{position:relative;white-space:nowrap}.avb .bdg{position:static;display:inline-flex;margin-left:6px;vertical-align:middle}
+#av{position:fixed;top:68px;right:12px;width:min(380px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--gold);z-index:61;box-shadow:0 8px 30px #000a}
+.avi{padding:12px 14px;border-bottom:1px solid var(--ln);display:flex;flex-direction:column;gap:3px;font-size:14px}.avi small{color:var(--mut)}.avi .btn{margin-top:8px;align-self:flex-start;text-decoration:none}
 #np{position:fixed;top:68px;right:12px;width:min(360px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--gold);z-index:60;box-shadow:0 8px 30px #000a}
 .nph{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--ln)}
 .npi{padding:10px 14px;border-bottom:1px solid var(--ln);display:flex;flex-direction:column;gap:2px;font-size:14px}.npi small{color:var(--mut)}.npi.nw{border-left:3px solid var(--gold);background:#221e12}
@@ -197,9 +200,9 @@ select.fld{appearance:auto}
 <nav aria-label="Principal"><a href="#servicos">Serviços</a><a href="#sobre">Sobre</a><a href="#conquistas">Conquistas</a><a href="#galeria">Trabalhos</a><a href="#contactos">Contactos</a></nav>
 <button class="btn ghost" data-gest>Login</button>
 <button class="btn" data-open>Marcar Agora</button>
-<div id="adm" class="adm" hidden><span class="nm">Lisete Cunha</span><button class="btn ghost sm" data-a="logout">Sair</button><button class="bell" id="bell" data-bell="b" aria-label="Notificações"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bdg" id="bdg" hidden>0</span></button></div>
+<div id="adm" class="adm" hidden><span class="nm">Lisete Cunha</span><button class="btn ghost sm" data-a="logout">Sair</button><button class="bell" id="bell" data-bell="b" aria-label="Notificações"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bdg" id="bdg" hidden>0</span></button><button class="btn sm avb" id="avb" data-av="t" hidden>Avisar clientes<span class="bdg" id="avn">0</span></button></div>
 </div></header>
-<div id="np" hidden></div><div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="np" hidden></div><div id="av" hidden></div><div id="toast" role="status" aria-live="polite" hidden></div>
 
 <main>
 <section class="hero" id="inicio">
@@ -441,8 +444,8 @@ aff.forEach(b=>{w.push({delete:nm("bookings/"+b.id)});w.push({delete:nm("slots/"
 try{for(let i=0;i<w.length;i+=400)await fs(":commit",{m:"POST",b:{writes:w.slice(i,i+400)}})}catch(e){alert("Não foi possível guardar"+(e&&e.status?" (erro "+e.status+")":"")+"."+(e&&e.status==403?" O servidor não deixou escrever os dias de trabalho: falta dar permissão no Firestore.":" Tente outra vez."));return}
 if(WGp){GH={...WGp};try{localStorage.setItem("mm_gh",JSON.stringify(GH))}catch(e){}}WGp=null;hoursText();days.forEach(k=>{const {v,h,c}=fin[k];if(isDefC(c))delete WC[k];else WC[k]=c;UD="";if(v==defOpen(k))delete WD[k];else WD[k]=v?"1":"0";if(h.length)BH[k]=h;else delete BH[k]});
 SCH=SCH.filter(b=>!aff.includes(b));WDR=null;BHR=null;WCR=null;WGp=null;
-let ok=0;const bad=[];for(const b of aff){bad.push(b)}
-WMSG="Guardado."+(aff.length?" "+aff.length+" cliente(s) desmarcado(s).":"")+(bad.length?" <b>Avise por WhatsApp:</b> "+bad.map(b=>{const u=waU(b.tel,cancelTxt(b));return esc(b.name)+" ("+esc(b.tel)+"), "+esc(fd(b.day))+" às "+esc(b.time)+(u?' <a href="'+esc(u)+'" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">enviar aviso</a>':"")}).join("; ")+".":"");
+let ok=0;const bad=[];pendAdd(aff);
+WMSG="Guardado."+(aff.length?" "+aff.length+" cliente(s) desmarcado(s). Use o botão <b>Avisar clientes</b>, no topo, para os avisar.":"")+(bad.length?" <b>Avise por WhatsApp:</b> "+bad.map(b=>{const u=waU(b.tel,cancelTxt(b));return esc(b.name)+" ("+esc(b.tel)+"), "+esc(fd(b.day))+" às "+esc(b.time)+(u?' <a href="'+esc(u)+'" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">enviar aviso</a>':"")}).join("; ")+".":"");
 wdraw()}
 /* ===== Servidor (Firebase Firestore). Preencher key e project: ver LEIA-ME.md ===== */
 const FB={key:"AIzaSyDmdxKUgFWh_zgr5CaGZwRX1UXiPUAbaWo",project:"mustacheman-f7715"};
@@ -478,7 +481,7 @@ const pastB=(k,l)=>{const o=occ(l,k);return SL.map((x,i)=>i).filter(i=>!o.has(i)
 let SEEN=(()=>{try{return localStorage.getItem("mm_seen")||""}catch(e){return""}})(),SV="",KN=null;
 let DIS=new Set((()=>{try{return JSON.parse(localStorage.getItem("mm_dis")||"[]")}catch(e){return[]}})());const disSave=()=>{try{localStorage.setItem("mm_dis",JSON.stringify([...DIS].slice(-300)))}catch(e){}};
 const dmy=k=>new Date(k+"T12:00").toLocaleDateString("pt-PT",{weekday:"short",day:"numeric",month:"short"}),ago=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?"agora":m<60?"há "+m+" min":m<1440?"há "+(m/60|0)+" h":"há "+(m/1440|0)+" d"},lastB=()=>SCH.filter(b=>b.at&&!DIS.has(b.id)).sort((a,b)=>a.at<b.at?1:-1);
-function admUI(){const on=!!(st.auth&&TOK);document.querySelector("header [data-gest]").textContent=on?"Gestão":"Login";$("#adm").hidden=!on;if(!on){$("#np").hidden=true;return}const n=lastB().filter(b=>!SEEN||b.at>SEEN).length,g=$("#bdg");g.hidden=!n;g.textContent=n>9?"9+":n;if(!$("#np").hidden)npDraw()}
+function admUI(){if(typeof pendUI=="function")pendUI();const on=!!(st.auth&&TOK);document.querySelector("header [data-gest]").textContent=on?"Gestão":"Login";$("#adm").hidden=!on;if(!on){$("#np").hidden=true;return}const n=lastB().filter(b=>!SEEN||b.at>SEEN).length,g=$("#bdg");g.hidden=!n;g.textContent=n>9?"9+":n;if(!$("#np").hidden)npDraw()}
 function toast(h,ms,multi){const t=$("#toast");t.classList.toggle("multi",!!multi);t.innerHTML=h;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},ms||6000)}
 function notifCheck(){if(!(st.auth&&TOK)){KN=null;admUI();return}const ids=SCH.map(b=>b.id);if(KN===null){KN=new Set(ids);if(!SEEN){SEEN=new Date().toISOString();try{localStorage.setItem("mm_seen",SEEN)}catch(e){}}const n=lastB().filter(b=>b.at>SEEN).length;if(n)toast(`<b>${n} ${n==1?"nova marcação":"novas marcações"}</b> desde a última visita`)}else{const nw=SCH.filter(b=>!KN.has(b.id)&&b.at).sort((a,b)=>a.at<b.at?1:-1);ids.forEach(i=>KN.add(i));if(nw.length){toast(nw.map(b=>`<div class="tcard" data-nb="${esc(b.id)}"><b>Nova marcação</b><br>${esc(b.name)}, ${esc(b.svc)}<br>${esc(dmy(b.day))}, ${esc(b.time)}</div>`).join(""),Math.min(14000,6000+(nw.length-1)*2500),true)}}admUI()}
 function npDraw(){const l=lastB().slice(0,10);$("#np").innerHTML=`<div class="nph"><b>Últimas marcações</b><button class="x" data-bell="x" aria-label="Fechar">✕</button></div>`+(l.length?l.map(b=>`<div class="npi${SV&&b.at<=SV?"":" nw"}" role="button" tabindex="0" data-nb="${esc(b.id)}"><b>${esc(b.name)}</b><small>${esc(b.svc)} · ${esc(dmy(b.day))}, ${esc(b.time)}</small><small>Marcado ${ago(b.at)}</small><button class="x npx" data-nd="${esc(b.id)}" aria-label="Apagar notificação" title="Apagar notificação">✕</button></div>`).join(""):'<p class="msg" style="padding:12px">Sem notificações.</p>')}
@@ -587,5 +590,19 @@ B.addEventListener("mouseover",e=>{const o=e.target.closest(".bl.o");if(o&&match
 B.addEventListener("mouseout",e=>{if(e.target.closest(".bl.o")&&!ppPin())ppx()});
 document.addEventListener("keydown",e=>{if(e.key=="Escape")closeM()});
 </script>
+<script>
+/* Avisar clientes: lista de clientes desmarcados por férias/folga, com WhatsApp pronto. Desaparece quando todos forem avisados. */
+let PEND=[];try{PEND=JSON.parse(localStorage.getItem("mm_pend")||"[]")}catch(e){PEND=[]}
+function pendSave(){try{localStorage.setItem("mm_pend",JSON.stringify(PEND))}catch(e){}}
+function pendAdd(l){(l||[]).forEach(b=>{if(!PEND.some(p=>p.id==b.id&&p.day==b.day&&p.time==b.time))PEND.push({id:b.id,name:b.name,tel:b.tel,day:b.day,time:b.time,svc:b.svc})});pendSave();pendUI()}
+function pendUI(){const on=!!(st.auth&&TOK),b=document.getElementById("avb"),p=document.getElementById("av");if(!b)return;const show=on&&PEND.length>0;b.hidden=!show;document.getElementById("avn").textContent=PEND.length;if(!show)p.hidden=true;else if(!p.hidden)pendDraw()}
+function pendDraw(){const p=document.getElementById("av");p.innerHTML='<div class="nph"><b>Avisar clientes</b><button class="x" data-av="x" aria-label="Fechar">✕</button></div>'+PEND.map((b,i)=>{const u=waU(b.tel,cancelTxt(b));return '<div class="avi"><b>'+esc(b.name)+'</b><small>'+esc(fd(b.day))+' ('+esc(wd(b.day))+'), '+esc(b.time)+'</small>'+(u?'<a class="btn sm" data-avd="'+i+'" href="'+esc(u)+'" target="_blank" rel="noopener">Avisar cancelamento</a>':'<small>Sem telemóvel válido.</small><button class="btn ghost sm" data-avd="'+i+'">Já avisei</button>')+'</div>'}).join("")}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-av]"),p=document.getElementById("av");
+if(t){if(t.dataset.av=="x"||(t.dataset.av=="t"&&!p.hidden)){p.hidden=true;return}document.getElementById("np").hidden=true;pendDraw();p.hidden=false;return}
+const d=e.target.closest("[data-avd]");if(d){const i=+d.dataset.avd;setTimeout(()=>{PEND.splice(i,1);pendSave();if(!PEND.length)p.hidden=true;pendUI()},400)}
+if(e.target.closest("#bell")&&!p.hidden)p.hidden=true},true);
+</script>
 </body>
+</html>
+
 </html>
